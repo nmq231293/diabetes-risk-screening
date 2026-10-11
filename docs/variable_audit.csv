@@ -1,0 +1,303 @@
+variable,group,decision,decision_note,subgroup_eval,coverage,in_file,in_codebook,reason
+_STATE,X,exclude,"State code; geography, hurts portability",,1.000,Y,Y,"State code; geography, hurts portability"
+FMONTH,X,exclude,"Record ID, interview date or disposition",,1.000,Y,Y,"Record ID, interview date or disposition"
+IDATE,X,exclude,"Record ID, interview date or disposition",,1.000,Y,Y,"Record ID, interview date or disposition"
+IMONTH,X,exclude,"Record ID, interview date or disposition",,1.000,Y,Y,"Record ID, interview date or disposition"
+IDAY,X,exclude,"Record ID, interview date or disposition",,1.000,Y,Y,"Record ID, interview date or disposition"
+IYEAR,X,exclude,"Record ID, interview date or disposition",,1.000,Y,Y,"Record ID, interview date or disposition"
+DISPCODE,X,exclude,"Record ID, interview date or disposition",,1.000,Y,Y,"Record ID, interview date or disposition"
+SEQNO,X,exclude,"Record ID, interview date or disposition",,1.000,Y,Y,"Record ID, interview date or disposition"
+_PSU,X,exclude,"Record ID, interview date or disposition",,1.000,Y,Y,"Record ID, interview date or disposition"
+CTELENM1,X,exclude,Interview screening item,,0.179,Y,Y,Interview screening item
+PVTRESD1,X,exclude,Interview screening item,,0.179,Y,Y,Interview screening item
+COLGHOUS,X,exclude,Interview screening item,,0.000,Y,Y,Interview screening item
+STATERE1,X,exclude,Interview screening item,,0.179,Y,Y,Interview screening item
+CELPHON1,X,exclude,Interview screening item,,0.179,Y,Y,Interview screening item
+LADULT1,X,exclude,Interview screening item,,0.179,Y,Y,Interview screening item
+NUMADULT,X,exclude,Household design item,,0.179,Y,Y,Household design item
+RESPSLC1,X,exclude,Interview screening item,,0.103,Y,Y,Interview screening item
+LANDSEX3,X,exclude,Interview screening item,,0.172,Y,Y,Interview screening item
+SAFETIME,X,exclude,Interview screening item,,0.821,Y,Y,Interview screening item
+CTELNUM1,X,exclude,Interview screening item,,0.821,Y,Y,Interview screening item
+CELLFON5,X,exclude,Interview screening item,,0.821,Y,Y,Interview screening item
+CADULT1,X,exclude,Interview screening item,,0.821,Y,Y,Interview screening item
+CELLSEX3,X,exclude,Interview screening item,,0.814,Y,Y,Interview screening item
+PVTRESD3,X,exclude,Interview screening item,,0.821,Y,Y,Interview screening item
+CCLGHOUS,X,exclude,Interview screening item,,0.003,Y,Y,Interview screening item
+CSTATE1,X,exclude,Interview screening item,,0.821,Y,Y,Interview screening item
+LANDLINE,X,exclude,Interview screening item,,0.821,Y,Y,Interview screening item
+HHADULT,X,exclude,Household design item,,0.821,Y,Y,Household design item
+SEXVAR,A,use,Sex,Y,1.000,Y,Y,Sex; also subgroup evaluation
+GENHLTH,A,use,Self-rated health,,1.000,Y,Y,Self-rated general health
+PHYSHLTH,A,use,Poor physical-health days,,1.000,Y,Y,Self-reported healthy days
+MENTHLTH,A,use,Poor mental-health days,,1.000,Y,Y,Self-reported healthy days
+POORHLTH,A,redundant,Covered by PHYSHLTH/MENTHLTH,,0.586,Y,Y,Self-reported healthy days; partial coverage (59%)
+PRIMINS2,E,exclude,"Healthcare access: detection bias (tracks being diagnosed, not disease)",,1.000,Y,Y,"Healthcare access: detection bias (tracks being diagnosed, not disease)"
+PERSDOC3,E,exclude,"Healthcare access: detection bias (tracks being diagnosed, not disease)",,1.000,Y,Y,"Healthcare access: detection bias (tracks being diagnosed, not disease)"
+MEDCOST1,E,exclude,"Healthcare access: detection bias (tracks being diagnosed, not disease)",,1.000,Y,Y,"Healthcare access: detection bias (tracks being diagnosed, not disease)"
+CHECKUP1,E,exclude,"Healthcare access: detection bias (tracks being diagnosed, not disease)",,1.000,Y,Y,"Healthcare access: detection bias (tracks being diagnosed, not disease)"
+EXERANY2,A,use,Any exercise in past 30 days,,1.000,Y,Y,Physical activity
+LASTDEN4,E,exclude,Dental care use,,1.000,Y,Y,Dental care use
+RMVTETH4,A,use,Teeth removed (periodontal link),,1.000,Y,Y,Teeth removed; periodontal link
+CVDINFR4,B,use,"Heart attack (group B, ablate in Day 3)",,1.000,Y,Y,Comorbidity known to the user; may be partly a consequence of diabetes
+CVDCRHD4,B,use,"CHD/angina (group B, ablate in Day 3)",,1.000,Y,Y,Comorbidity known to the user; may be partly a consequence of diabetes
+CVDSTRK3,B,use,"Stroke (group B, ablate in Day 3)",,1.000,Y,Y,Comorbidity known to the user; may be partly a consequence of diabetes
+ASTHMA3,B,use,"Asthma ever (group B, ablate in Day 3)",,1.000,Y,Y,Comorbidity known to the user; may be partly a consequence of diabetes
+ASTHNOW,B,redundant,Covered by ASTHMA3,,0.157,Y,Y,Comorbidity; partial coverage (16%)
+CHCSCNC1,B,exclude,"Weak link, adds questions",,1.000,Y,Y,Cancer history; weak link to diabetes
+CHCOCNC1,B,exclude,"Weak link, adds questions",,1.000,Y,Y,Cancer history; weak link to diabetes
+CHCCOPD3,B,use,"COPD (group B, ablate in Day 3)",,1.000,Y,Y,Comorbidity known to the user; may be partly a consequence of diabetes
+ADDEPEV3,B,use,"Depression (group B, ablate in Day 3)",,1.000,Y,Y,Comorbidity known to the user; may be partly a consequence of diabetes
+CHCKDNY2,B,use,"Kidney disease (group B, ablate in Day 3)",,1.000,Y,Y,Comorbidity known to the user; may be partly a consequence of diabetes
+HAVARTH4,B,use,"Arthritis (group B, ablate in Day 3)",,1.000,Y,Y,Comorbidity known to the user; may be partly a consequence of diabetes
+DIABETE4,T,target,Label source (D1),,1.000,Y,Y,"Target source (label, D1)"
+DIABAGE4,C,exclude,Label leakage (D6),,0.144,Y,Y,Asked only of DIABETE4=1 (label leakage)
+MARITAL,A,use,Marital status,,1.000,Y,Y,Demographic or socioeconomic factor the user can enter
+EDUCA,A,use,Education,,1.000,Y,Y,Demographic or socioeconomic factor the user can enter
+RENTHOM1,A,use,Housing tenure,,1.000,Y,Y,Demographic or socioeconomic factor the user can enter
+NUMHHOL4,X,exclude,Phone-ownership design item,,0.179,Y,Y,Phone-ownership design item
+NUMPHON4,X,exclude,Phone-ownership design item,,0.012,Y,Y,Phone-ownership design item
+CPDEMO1C,X,exclude,Phone-ownership design item,,1.000,Y,Y,Phone-ownership design item
+VETERAN3,A,exclude,Weak link to diabetes; fewer app questions,,0.997,Y,Y,Demographic or socioeconomic factor the user can enter
+EMPLOY1,A,use,Employment,,0.993,Y,Y,Demographic or socioeconomic factor the user can enter
+CHILDREN,A,exclude,Weak link to diabetes; fewer app questions,,0.988,Y,Y,Demographic or socioeconomic factor the user can enter
+INCOME3,A,use,Income level,Y,0.980,Y,Y,Demographic or socioeconomic factor the user can enter
+PREGNANT,A,exclude,Women under 50 only (18% coverage),,0.178,Y,Y,Pregnancy status; women under 50 only; partial coverage (18%)
+WEIGHT2,A,use,Weight; BMI computed in RiskFeatureBuilder,,0.973,Y,Y,Raw weight; BMI is derived from it
+HEIGHT3,A,use,Height; BMI computed in RiskFeatureBuilder,,0.971,Y,Y,Raw height; BMI is derived from it
+DEAF,A,exclude,Weak link to diabetes,,0.967,Y,Y,Functional limitation the user can enter
+BLIND,A,exclude,Possible diabetic eye complication (D6),,0.964,Y,Y,Functional limitation the user can enter
+DECIDE,A,use,Cognitive difficulty,,0.962,Y,Y,Functional limitation the user can enter
+DIFFWALK,A,use,Walking difficulty,,0.959,Y,Y,Functional limitation the user can enter
+DIFFDRES,A,use,Dressing difficulty,,0.957,Y,Y,Functional limitation the user can enter
+DIFFALON,A,use,Errands difficulty,,0.955,Y,Y,Functional limitation the user can enter
+HADMAM,E,exclude,"Preventive-care use, sex/age-specific subset",,0.498,Y,Y,"Preventive-care use, sex/age-specific subset"
+HOWLONG,E,exclude,"Preventive-care use, sex/age-specific subset",,0.386,Y,Y,"Preventive-care use, sex/age-specific subset"
+CERVSCRN,E,exclude,"Preventive-care use, sex/age-specific subset",,0.495,Y,Y,"Preventive-care use, sex/age-specific subset"
+CRVCLCNC,E,exclude,"Preventive-care use, sex/age-specific subset",,0.389,Y,Y,"Preventive-care use, sex/age-specific subset"
+CRVCLPAP,E,exclude,"Preventive-care use, sex/age-specific subset",,0.389,Y,Y,"Preventive-care use, sex/age-specific subset"
+CRVCLHPV,E,exclude,"Preventive-care use, sex/age-specific subset",,0.388,Y,Y,"Preventive-care use, sex/age-specific subset"
+HADHYST2,E,exclude,"Preventive-care use, sex/age-specific subset",,0.487,Y,Y,"Preventive-care use, sex/age-specific subset"
+HADSIGM4,E,exclude,"Preventive-care use, age-specific subset",,0.658,Y,Y,"Preventive-care use, age-specific subset"
+COLNSIGM,E,exclude,"Preventive-care use, age-specific subset",,0.496,Y,Y,"Preventive-care use, age-specific subset"
+COLNTES1,E,exclude,"Preventive-care use, age-specific subset",,0.485,Y,Y,"Preventive-care use, age-specific subset"
+SIGMTES1,E,exclude,"Preventive-care use, age-specific subset",,0.069,Y,Y,"Preventive-care use, age-specific subset"
+LASTSIG4,E,exclude,"Preventive-care use, age-specific subset",,0.007,Y,Y,"Preventive-care use, age-specific subset"
+COLNCNCR,E,exclude,"Preventive-care use, age-specific subset",,0.654,Y,Y,"Preventive-care use, age-specific subset"
+VIRCOLO1,E,exclude,"Preventive-care use, age-specific subset",,0.158,Y,Y,"Preventive-care use, age-specific subset"
+VCLNTES2,E,exclude,"Preventive-care use, age-specific subset",,0.022,Y,Y,"Preventive-care use, age-specific subset"
+SMALSTOL,E,exclude,"Preventive-care use, age-specific subset",,0.158,Y,Y,"Preventive-care use, age-specific subset"
+STOLTEST,E,exclude,"Preventive-care use, age-specific subset",,0.124,Y,Y,"Preventive-care use, age-specific subset"
+STOOLDN2,E,exclude,"Preventive-care use, age-specific subset",,0.157,Y,Y,"Preventive-care use, age-specific subset"
+BLDSTFIT,E,exclude,"Preventive-care use, age-specific subset",,0.038,Y,Y,"Preventive-care use, age-specific subset"
+SDNATES1,E,exclude,"Preventive-care use, age-specific subset",,0.038,Y,Y,"Preventive-care use, age-specific subset"
+SMOKE100,A,redundant,Covered by _SMOKER3,,0.937,Y,Y,Tobacco use
+SMOKDAY2,A,redundant,Covered by _SMOKER3,,0.365,Y,Y,Tobacco use; partial coverage (37%)
+USENOW3,A,use,Smokeless tobacco,,0.935,Y,Y,Tobacco use
+ECIGNOW3,A,use,E-cigarette use,,0.933,Y,Y,Tobacco use
+LCSFIRST,E,exclude,"Lung-screening module, smokers aged 50-80 only",,0.359,Y,Y,"Lung-screening module, smokers aged 50-80 only"
+LCSNUMCG,E,exclude,"Lung-screening module, smokers aged 50-80 only",,0.345,Y,Y,"Lung-screening module, smokers aged 50-80 only"
+LCSCTSC1,E,exclude,"Lung-screening module, smokers aged 50-80 only",,0.920,Y,Y,"Lung-screening module, smokers aged 50-80 only"
+LCSSCNCR,E,exclude,"Lung-screening module, smokers aged 50-80 only",,0.398,Y,Y,"Lung-screening module, smokers aged 50-80 only"
+LCSCTWHN,E,exclude,"Lung-screening module, smokers aged 50-80 only",,0.086,Y,Y,"Lung-screening module, smokers aged 50-80 only"
+ALCDAY4,A,use,Alcohol days,,0.914,Y,Y,Alcohol use
+AVEDRNK4,A,use,Drinks per drinking day (structural missing for non-drinkers),,0.459,Y,Y,Alcohol use; partial coverage (46%)
+DRNK3GE5,A,use,Binge episodes (structural missing for non-drinkers),,0.458,Y,Y,Alcohol use; partial coverage (46%)
+MAXDRNKS,A,redundant,Covered by DRNK3GE5,,0.457,Y,Y,Alcohol use; partial coverage (46%)
+FLUSHOT7,E,exclude,"Vaccination, not a diabetes risk factor",,0.909,Y,Y,"Vaccination, not a diabetes risk factor"
+FLSHTMY3,E,exclude,"Vaccination, not a diabetes risk factor",,0.429,Y,Y,"Vaccination, not a diabetes risk factor"
+IMFVPLA5,E,exclude,"Vaccination, not a diabetes risk factor",,0.428,Y,Y,"Vaccination, not a diabetes risk factor"
+PNEUVAC4,E,exclude,"Vaccination, not a diabetes risk factor",,0.906,Y,Y,"Vaccination, not a diabetes risk factor"
+HIVTST7,E,exclude,"HIV testing, not a diabetes risk factor",,0.905,Y,Y,"HIV testing, not a diabetes risk factor"
+HIVTSTD3,E,exclude,"HIV testing, not a diabetes risk factor",,0.313,Y,Y,"HIV testing, not a diabetes risk factor"
+HIVRISK5,E,exclude,"HIV testing, not a diabetes risk factor",,0.900,Y,Y,"HIV testing, not a diabetes risk factor"
+PDIABTS1,C,exclude,Label leakage (D6),,0.348,Y,Y,Blank iff DIABETE4=1 (label leakage via skip logic)
+PREDIAB2,C,exclude,Label leakage (D6),,0.348,Y,Y,Blank iff DIABETE4=1; forced to 1 when DIABETE4=4 (label leakage)
+DIABTYPE,C,exclude,Label leakage (D6),,0.030,Y,Y,Asked only of people with diabetes
+INSULIN1,C,exclude,Label leakage (D6),,0.030,Y,Y,Asked only of people with diabetes
+CHKHEMO3,C,exclude,Label leakage (D6),,0.030,Y,Y,Asked only of people with diabetes
+EYEEXAM1,C,exclude,Label leakage (D6),,0.030,Y,Y,Asked only of people with diabetes
+DIABEYE1,C,exclude,Label leakage (D6),,0.030,Y,Y,Asked only of people with diabetes
+DIABEDU1,C,exclude,Label leakage (D6),,0.030,Y,Y,Asked only of people with diabetes
+FEETSORE,C,exclude,Label leakage (D6),,0.030,Y,Y,Asked only of people with diabetes
+ARTHEXER,E,exclude,Asked only of people with arthritis,,0.075,Y,Y,Asked only of people with arthritis
+SHINGLE2,E,exclude,Vaccination,,0.017,Y,Y,Vaccination
+HPVADVC4,E,exclude,Vaccination,,0.036,Y,Y,Vaccination
+HPVADSH1,E,exclude,Vaccination,,0.008,Y,Y,Vaccination
+TETANUS1,E,exclude,Vaccination,,0.025,Y,Y,Vaccination
+CNCRDIFF,E,exclude,Asked only of cancer survivors,,0.032,Y,Y,Asked only of cancer survivors
+CNCRAGE,E,exclude,Asked only of cancer survivors,,0.032,Y,Y,Asked only of cancer survivors
+CNCRTYP2,E,exclude,Asked only of cancer survivors,,0.032,Y,Y,Asked only of cancer survivors
+CSRVTRT3,E,exclude,Asked only of cancer survivors,,0.014,Y,Y,Asked only of cancer survivors
+CSRVDOC1,E,exclude,Asked only of cancer survivors,,0.008,Y,Y,Asked only of cancer survivors
+CSRVSUM,E,exclude,Asked only of cancer survivors,,0.008,Y,Y,Asked only of cancer survivors
+CSRVRTRN,E,exclude,Asked only of cancer survivors,,0.008,Y,Y,Asked only of cancer survivors
+CSRVINST,E,exclude,Asked only of cancer survivors,,0.006,Y,Y,Asked only of cancer survivors
+CSRVINSR,E,exclude,Asked only of cancer survivors,,0.008,Y,Y,Asked only of cancer survivors
+CSRVDEIN,E,exclude,Asked only of cancer survivors,,0.008,Y,Y,Asked only of cancer survivors
+CSRVCLIN,E,exclude,Asked only of cancer survivors,,0.008,Y,Y,Asked only of cancer survivors
+CSRVPAIN,E,exclude,Asked only of cancer survivors,,0.013,Y,Y,Asked only of cancer survivors
+CSRVCTL2,E,exclude,Asked only of cancer survivors,,0.001,Y,Y,Asked only of cancer survivors
+PSATEST1,E,exclude,"Preventive-care use, male subset",,0.038,Y,Y,"Preventive-care use, male subset"
+PSATIME1,E,exclude,"Preventive-care use, male subset",,0.020,Y,Y,"Preventive-care use, male subset"
+PCPSARS2,E,exclude,"Preventive-care use, male subset",,0.020,Y,Y,"Preventive-care use, male subset"
+PSASUGS1,E,exclude,"Preventive-care use, male subset",,0.020,Y,Y,"Preventive-care use, male subset"
+PCSTALK2,E,exclude,"Preventive-care use, male subset",,0.038,Y,Y,"Preventive-care use, male subset"
+CIMEMLO1,E,exclude,"Optional module, older-age subset",,0.173,Y,Y,"Optional module, older-age subset"
+CDWORRY,E,exclude,"Optional module, older-age subset",,0.029,Y,Y,"Optional module, older-age subset"
+CDDISCU1,E,exclude,"Optional module, older-age subset",,0.029,Y,Y,"Optional module, older-age subset"
+CDHOUS1,E,exclude,"Optional module, older-age subset",,0.028,Y,Y,"Optional module, older-age subset"
+CDSOCIA1,E,exclude,"Optional module, older-age subset",,0.028,Y,Y,"Optional module, older-age subset"
+CAREGIV1,E,exclude,"Optional module, caregivers only",,0.210,Y,Y,"Optional module, caregivers only"
+CRGVREL5,E,exclude,"Optional module, caregivers only",,0.046,Y,Y,"Optional module, caregivers only"
+CRGVPRB4,E,exclude,"Optional module, caregivers only",,0.046,Y,Y,"Optional module, caregivers only"
+CRGVALZD,E,exclude,"Optional module, caregivers only",,0.041,Y,Y,"Optional module, caregivers only"
+CRGVNURS,E,exclude,"Optional module, caregivers only",,0.046,Y,Y,"Optional module, caregivers only"
+CRGVPER2,E,exclude,"Optional module, caregivers only",,0.046,Y,Y,"Optional module, caregivers only"
+CRGVHOU2,E,exclude,"Optional module, caregivers only",,0.046,Y,Y,"Optional module, caregivers only"
+CRGVHRS2,E,exclude,"Optional module, caregivers only",,0.046,Y,Y,"Optional module, caregivers only"
+CRGVLNG2,E,exclude,"Optional module, caregivers only",,0.045,Y,Y,"Optional module, caregivers only"
+ACEDEPRS,E,exclude,Optional module; sensitive items unsuitable for a screening form,,0.086,Y,Y,Optional module; sensitive items unsuitable for a screening form
+ACEDRINK,E,exclude,Optional module; sensitive items unsuitable for a screening form,,0.086,Y,Y,Optional module; sensitive items unsuitable for a screening form
+ACEDRUGS,E,exclude,Optional module; sensitive items unsuitable for a screening form,,0.086,Y,Y,Optional module; sensitive items unsuitable for a screening form
+ACEPRISN,E,exclude,Optional module; sensitive items unsuitable for a screening form,,0.086,Y,Y,Optional module; sensitive items unsuitable for a screening form
+ACEDIVRC,E,exclude,Optional module; sensitive items unsuitable for a screening form,,0.086,Y,Y,Optional module; sensitive items unsuitable for a screening form
+ACEPUNCH,E,exclude,Optional module; sensitive items unsuitable for a screening form,,0.085,Y,Y,Optional module; sensitive items unsuitable for a screening form
+ACEHURT1,E,exclude,Optional module; sensitive items unsuitable for a screening form,,0.085,Y,Y,Optional module; sensitive items unsuitable for a screening form
+ACESWEAR,E,exclude,Optional module; sensitive items unsuitable for a screening form,,0.085,Y,Y,Optional module; sensitive items unsuitable for a screening form
+ACETOUCH,E,exclude,Optional module; sensitive items unsuitable for a screening form,,0.085,Y,Y,Optional module; sensitive items unsuitable for a screening form
+ACETTHEM,E,exclude,Optional module; sensitive items unsuitable for a screening form,,0.085,Y,Y,Optional module; sensitive items unsuitable for a screening form
+ACEHVSEX,E,exclude,Optional module; sensitive items unsuitable for a screening form,,0.085,Y,Y,Optional module; sensitive items unsuitable for a screening form
+ACEADSAF,E,exclude,Optional module; sensitive items unsuitable for a screening form,,0.085,Y,Y,Optional module; sensitive items unsuitable for a screening form
+ACEADNED,E,exclude,Optional module; sensitive items unsuitable for a screening form,,0.085,Y,Y,Optional module; sensitive items unsuitable for a screening form
+LSATISFY,M,later,Experiment later; partial coverage (state-dependent module),,0.445,Y,Y,Optional module (state-dependent coverage); plausible risk factor; partial coverage (45%)
+EMTSUPRT,M,later,Experiment later; partial coverage (state-dependent module),,0.445,Y,Y,Optional module (state-dependent coverage); plausible risk factor; partial coverage (44%)
+SDLONELY,M,later,Experiment later; partial coverage (state-dependent module),,0.444,Y,Y,Optional module (state-dependent coverage); plausible risk factor; partial coverage (44%)
+SDHEMPLY,M,later,Experiment later; partial coverage (state-dependent module),,0.444,Y,Y,Optional module (state-dependent coverage); plausible risk factor; partial coverage (44%)
+FOODSTMP,M,later,Experiment later; partial coverage (state-dependent module),,0.443,Y,Y,Optional module (state-dependent coverage); plausible risk factor; partial coverage (44%)
+SDHFOOD1,M,later,Experiment later; partial coverage (state-dependent module),,0.442,Y,Y,Optional module (state-dependent coverage); plausible risk factor; partial coverage (44%)
+SDHBILLS,M,later,Experiment later; partial coverage (state-dependent module),,0.442,Y,Y,Optional module (state-dependent coverage); plausible risk factor; partial coverage (44%)
+SDHUTILS,M,later,Experiment later; partial coverage (state-dependent module),,0.441,Y,Y,Optional module (state-dependent coverage); plausible risk factor; partial coverage (44%)
+SDHTRNSP,M,later,Experiment later; partial coverage (state-dependent module),,0.441,Y,Y,Optional module (state-dependent coverage); plausible risk factor; partial coverage (44%)
+HOWSAFE1,M,later,Experiment later; partial coverage (state-dependent module),,0.440,Y,Y,Optional module (state-dependent coverage); plausible risk factor; partial coverage (44%)
+MARIJAN1,M,later,Experiment later; partial coverage (state-dependent module),,0.299,Y,Y,Optional module (state-dependent coverage); partial coverage (30%)
+MARJSMOK,M,later,Experiment later; partial coverage (state-dependent module),,0.043,Y,Y,Optional module (state-dependent coverage); partial coverage (4%)
+MARJEAT,M,later,Experiment later; partial coverage (state-dependent module),,0.043,Y,Y,Optional module (state-dependent coverage); partial coverage (4%)
+MARJVAPE,M,later,Experiment later; partial coverage (state-dependent module),,0.043,Y,Y,Optional module (state-dependent coverage); partial coverage (4%)
+MARJDAB,M,later,Experiment later; partial coverage (state-dependent module),,0.043,Y,Y,Optional module (state-dependent coverage); partial coverage (4%)
+MARJOTHR,M,later,Experiment later; partial coverage (state-dependent module),,0.043,Y,Y,Optional module (state-dependent coverage); partial coverage (4%)
+USEMRJN4,X,exclude,Not documented in the codebook; do not use,,,Y,N,Not documented in the codebook; do not use
+LASTSMK2,E,exclude,Asked only of current/former smokers,,0.136,Y,Y,Asked only of current/former smokers
+STOPSMK2,E,exclude,Asked only of current/former smokers,,0.053,Y,Y,Asked only of current/former smokers
+MENTCIGS,E,exclude,Optional subset,,0.057,Y,Y,Optional subset
+MENTECIG,E,exclude,Optional subset,,0.028,Y,Y,Optional subset
+HEATTBCO,E,exclude,Optional subset,,0.510,Y,Y,Optional subset
+SSBSUGR2,M,later,Experiment later; partial coverage (state-dependent module),,0.253,Y,Y,Optional module (state-dependent coverage); plausible risk factor; partial coverage (25%)
+SSBFRUT3,M,later,Experiment later; partial coverage (state-dependent module),,0.252,Y,Y,Optional module (state-dependent coverage); plausible risk factor; partial coverage (25%)
+FIREARM5,E,exclude,Not a diabetes risk factor,,0.231,Y,Y,Not a diabetes risk factor
+GUNLOAD,E,exclude,Not a diabetes risk factor,,0.083,Y,Y,Not a diabetes risk factor
+LOADULK2,E,exclude,Not a diabetes risk factor,,0.026,Y,Y,Not a diabetes risk factor
+RCSGEND1,X,exclude,Not documented in the codebook; do not use,,,Y,N,Not documented in the codebook; do not use
+RCSXBRTH,X,exclude,Not documented in the codebook; do not use,,,Y,N,Not documented in the codebook; do not use
+RCSRLTN2,X,exclude,Child module (adult screening only),,0.121,Y,Y,Child module (adult screening only)
+CASTHDX2,X,exclude,Child module (adult screening only),,0.106,Y,Y,Child module (adult screening only)
+CASTHNO2,X,exclude,Child module (adult screening only),,0.010,Y,Y,Child module (adult screening only)
+SOMALE,D,eval_only,Fairness evaluation only (D7),,0.269,Y,Y,Protected attribute: fairness evaluation only
+SOFEMALE,D,eval_only,Fairness evaluation only (D7),,0.296,Y,Y,Protected attribute: fairness evaluation only
+HADSEX,E,exclude,"Sensitive, women 18-49 subset",,0.045,Y,Y,"Sensitive, women 18-49 subset"
+PFPPRVN4,E,exclude,"Sensitive, women 18-49 subset",,0.033,Y,Y,"Sensitive, women 18-49 subset"
+TYPCNTR9,E,exclude,"Sensitive, women 18-49 subset",,0.027,Y,Y,"Sensitive, women 18-49 subset"
+NOBCUSE8,E,exclude,"Sensitive, women 18-49 subset",,0.006,Y,Y,"Sensitive, women 18-49 subset"
+QSTVER,X,exclude,Survey metadata,,1.000,Y,Y,Survey metadata
+QSTLANG,X,exclude,Survey metadata,,1.000,Y,Y,Survey metadata
+HPVDSHT,X,exclude,Not documented in the codebook; do not use,,,Y,N,Not documented in the codebook; do not use
+ICFQSTVR,X,exclude,Not documented in the codebook; do not use,,,Y,N,Not documented in the codebook; do not use
+_METSTAT,E,exclude,Geography; hurts portability to 2025 / other users,,0.968,Y,Y,Geography; hurts portability to 2025 / other users
+_URBSTAT,E,exclude,Geography; hurts portability to 2025 / other users,,0.968,Y,Y,Geography; hurts portability to 2025 / other users
+MSCODE,X,exclude,Survey design or weight,,0.175,Y,Y,Survey design or weight
+_STSTR,X,exclude,Survey design or weight,,1.000,Y,Y,Survey design or weight
+_STRWT,X,exclude,Survey design or weight,,1.000,Y,Y,Survey design or weight
+_RAWRAKE,X,exclude,Survey design or weight,,1.000,Y,Y,Survey design or weight
+_WT2RAKE,X,exclude,Survey design or weight,,1.000,Y,Y,Survey design or weight
+_IMPRACE,D,eval_only,Fairness evaluation only (D7),,1.000,Y,Y,Race/ethnicity: fairness evaluation only (D7)
+_CHISPNC,X,exclude,Child module (adult screening only),,0.707,Y,Y,Child module (adult screening only)
+_CRACE1,X,exclude,Child module (adult screening only),,0.128,Y,Y,Child module (adult screening only)
+CAGEG,X,exclude,Child module (adult screening only),,0.105,Y,Y,Child module (adult screening only)
+_CLLCPWT,X,exclude,Child module (adult screening only),,1.000,Y,Y,Child module (adult screening only)
+_DUALUSE,X,exclude,Survey design or weight,,1.000,Y,Y,Survey design or weight
+_DUALCOR,X,exclude,Survey design or weight,,1.000,Y,Y,Survey design or weight
+_LLCPWT2,X,exclude,Survey design or weight,,1.000,Y,Y,Survey design or weight
+_LLCPWT,X,exclude,Survey design or weight,,1.000,Y,Y,Survey design or weight
+_RFHLTH,A,redundant,Covered by GENHLTH,,1.000,Y,Y,Derived risk factor
+_PHYS14D,A,redundant,Covered by PHYSHLTH,,1.000,Y,Y,Derived risk factor
+_MENT14D,A,redundant,Covered by MENTHLTH,,1.000,Y,Y,Derived risk factor
+_HLTHPL2,E,exclude,Insurance status: detection bias,,1.000,Y,Y,Insurance status: detection bias
+_HCVU654,E,exclude,Insurance status: detection bias,,1.000,Y,Y,Insurance status: detection bias
+_TOTINDA,A,redundant,Covered by EXERANY2,,1.000,Y,Y,Derived risk factor
+_EXTETH3,A,redundant,Covered by RMVTETH4,,1.000,Y,Y,Derived risk factor
+_ALTETH3,A,redundant,Covered by RMVTETH4,,0.392,Y,Y,Derived risk factor; partial coverage (39%)
+_DENVST3,E,exclude,Dental care use,,1.000,Y,Y,Dental care use
+_MICHD,B,redundant,Covered by CVDINFR4/CVDCRHD4,,0.989,Y,Y,Derived comorbidity
+_LTASTH1,B,redundant,Covered by ASTHMA3,,1.000,Y,Y,Derived comorbidity
+_CASTHM1,B,redundant,Covered by ASTHMA3/ASTHNOW,,1.000,Y,Y,Derived comorbidity
+_ASTHMS1,B,redundant,Covered by ASTHMA3/ASTHNOW,,1.000,Y,Y,Derived comorbidity
+_DRDXAR2,B,redundant,Covered by HAVARTH4,,0.994,Y,Y,Derived comorbidity
+_MRACE1,D,eval_only,Fairness evaluation only (D7),,1.000,Y,Y,Race/ethnicity: fairness evaluation only (D7)
+_HISPANC,D,eval_only,Fairness evaluation only (D7),,1.000,Y,Y,Race/ethnicity: fairness evaluation only (D7)
+_RACE,D,eval_only,Fairness evaluation only (D7),,1.000,Y,Y,Race/ethnicity: fairness evaluation only (D7)
+_RACEG21,D,eval_only,Fairness evaluation only (D7),,1.000,Y,Y,Race/ethnicity: fairness evaluation only (D7)
+_RACEGR3,D,eval_only,Fairness evaluation only (D7),,1.000,Y,Y,Race/ethnicity: fairness evaluation only (D7)
+_RACEPRV,D,eval_only,Fairness evaluation only (D7),,1.000,Y,Y,Race/ethnicity: fairness evaluation only (D7)
+_SEX,A,redundant,Covered by SEXVAR,Y,1.000,Y,Y,Derived risk factor
+_AGEG5YR,A,eval_only,Age bands for subgroup audit,Y,1.000,Y,Y,Derived risk factor
+_AGE65YR,A,redundant,Covered by _AGE80,Y,1.000,Y,Y,Derived risk factor
+_AGE80,A,use,Age (no raw age in file; top-coded at 80),Y,1.000,Y,Y,Derived risk factor
+_AGE_G,A,redundant,Covered by _AGE80,Y,1.000,Y,Y,Derived risk factor
+HTIN4,A,redundant,Covered by HEIGHT3,,0.930,Y,Y,Derived risk factor
+HTM4,A,redundant,Covered by HEIGHT3,,0.947,Y,Y,Derived risk factor
+WTKG3,A,redundant,Covered by WEIGHT2,,0.920,Y,Y,Derived risk factor
+_BMI5,A,crosscheck,Cross-check only: compare with BMI computed from WEIGHT2/HEIGHT3 (Day 2),,0.906,Y,Y,Derived risk factor
+_BMI5CAT,A,redundant,Covered by BMI,,0.906,Y,Y,Derived risk factor
+_RFBMI5,A,redundant,Covered by BMI,,1.000,Y,Y,Derived risk factor
+_CHLDCNT,A,redundant,Covered by CHILDREN,,1.000,Y,Y,Derived risk factor
+_EDUCAG,A,redundant,Covered by EDUCA,,1.000,Y,Y,Derived risk factor
+_INCOMG1,A,eval_only,Income bands for subgroup audit,Y,1.000,Y,Y,Derived risk factor
+_RFMAM23,E,exclude,Derived screening/preventive-care indicator,,0.412,Y,Y,Derived screening/preventive-care indicator
+_MAM402Y,E,exclude,Derived screening/preventive-care indicator,,0.293,Y,Y,Derived screening/preventive-care indicator
+_CRVSCRN,E,exclude,Derived screening/preventive-care indicator,,0.450,Y,Y,Derived screening/preventive-care indicator
+_RFPAP37,E,exclude,Derived screening/preventive-care indicator,,0.226,Y,Y,Derived screening/preventive-care indicator
+_HPV5YR1,E,exclude,Derived screening/preventive-care indicator,,0.153,Y,Y,Derived screening/preventive-care indicator
+_PAPHPV1,E,exclude,Derived screening/preventive-care indicator,,0.201,Y,Y,Derived screening/preventive-care indicator
+_HADCOLN,E,exclude,Derived screening/preventive-care indicator,,0.644,Y,Y,Derived screening/preventive-care indicator
+_CLNSCP2,E,exclude,Derived screening/preventive-care indicator,,0.496,Y,Y,Derived screening/preventive-care indicator
+_HADSIGM,E,exclude,Derived screening/preventive-care indicator,,0.644,Y,Y,Derived screening/preventive-care indicator
+_SGMSCP2,E,exclude,Derived screening/preventive-care indicator,,0.498,Y,Y,Derived screening/preventive-care indicator
+_SGMS102,E,exclude,Derived screening/preventive-care indicator,,0.498,Y,Y,Derived screening/preventive-care indicator
+_RFBLDS6,E,exclude,Derived screening/preventive-care indicator,,0.493,Y,Y,Derived screening/preventive-care indicator
+_STOLDN2,E,exclude,Derived screening/preventive-care indicator,,0.492,Y,Y,Derived screening/preventive-care indicator
+_VIRCOL2,E,exclude,Derived screening/preventive-care indicator,,0.492,Y,Y,Derived screening/preventive-care indicator
+_SBONTI2,E,exclude,Derived screening/preventive-care indicator,,0.483,Y,Y,Derived screening/preventive-care indicator
+_CRCREC3,E,exclude,Derived screening/preventive-care indicator,,0.497,Y,Y,Derived screening/preventive-care indicator
+_SMOKER3,A,use,Smoking status (4 levels); replaces SMOKE100/SMOKDAY2,,1.000,Y,Y,Derived risk factor
+_RFSMOK3,A,redundant,Covered by _SMOKER3,,1.000,Y,Y,Derived risk factor
+_CURECI3,A,redundant,Covered by ECIGNOW3,,1.000,Y,Y,Derived risk factor
+LCSLAST_,E,exclude,Derived screening/preventive-care indicator,,0.264,Y,Y,Derived screening/preventive-care indicator
+LCSNUMC_,E,exclude,Derived screening/preventive-care indicator,,0.334,Y,Y,Derived screening/preventive-care indicator
+_LCSAGE,E,exclude,Derived screening/preventive-care indicator,,1.000,Y,Y,Derived screening/preventive-care indicator
+_LCSYSMK,E,exclude,Derived screening/preventive-care indicator,,0.331,Y,Y,Derived screening/preventive-care indicator
+_PACKDAY,E,exclude,Derived screening/preventive-care indicator,,0.334,Y,Y,Derived screening/preventive-care indicator
+_PACKYRS,E,exclude,Derived screening/preventive-care indicator,,0.322,Y,Y,Derived screening/preventive-care indicator
+_LCSYQTS,E,exclude,Derived screening/preventive-care indicator,,0.264,Y,Y,Derived screening/preventive-care indicator
+_LCSSMKG,E,exclude,Derived screening/preventive-care indicator,,0.888,Y,Y,Derived screening/preventive-care indicator
+_LCSELIG,E,exclude,Derived screening/preventive-care indicator,,0.888,Y,Y,Derived screening/preventive-care indicator
+_LCSCTSN,E,exclude,Derived screening/preventive-care indicator,,0.860,Y,Y,Derived screening/preventive-care indicator
+_LCSPSTF,E,exclude,Derived screening/preventive-care indicator,,0.888,Y,Y,Derived screening/preventive-care indicator
+DRNKANY6,A,redundant,Covered by ALCDAY4,,1.000,Y,Y,Derived risk factor
+DROCDY4_,A,redundant,Covered by ALCDAY4/AVEDRNK4,,1.000,Y,Y,Derived risk factor
+_RFBING6,A,redundant,Covered by DRNK3GE5,,1.000,Y,Y,Derived risk factor
+_DRNKWK3,A,redundant,Covered by ALCDAY4/AVEDRNK4,,1.000,Y,Y,Derived risk factor
+_RFDRHV9,A,redundant,Covered by ALCDAY4/AVEDRNK4,,1.000,Y,Y,Derived risk factor
+_FLSHOT7,E,exclude,Derived screening/preventive-care indicator,,0.392,Y,Y,Derived screening/preventive-care indicator
+_PNEUMO3,E,exclude,Derived screening/preventive-care indicator,,0.392,Y,Y,Derived screening/preventive-care indicator
+_AIDTST4,E,exclude,Derived screening/preventive-care indicator,,0.905,Y,Y,Derived screening/preventive-care indicator
+RCSBORG1,X,exclude,In codebook but not in the XPT (child module),,,N,Y,In codebook but not in the XPT (child module)

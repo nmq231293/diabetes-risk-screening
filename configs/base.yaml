@@ -3,5 +3,23 @@ paths:  # relative to the data root
   raw_xpt: raw/LLCP2024.XPT
   interim_parquet: interim/brfss2024_raw.parquet
   manifest: manifests/ingestion_manifest.json
+  train_parquet: processed/train.parquet
+  test_parquet: processed/test.parquet
+  split_manifest: manifests/split_manifest.json
 expected_rows: 457670
 required_columns: [SEQNO, _PSU, _LLCPWT, DIABETE4, _BMI5, _AGEG5YR, SEXVAR, _INCOMG1, PHYSHLTH]
+target:  # decision D1
+  source: DIABETE4
+  positive: [1]
+  negative: [3, 4]
+  # raw code counts from the 2024 codebook; a mismatch stops the pipeline
+  expected_counts: {1: 65809, 2: 3395, 3: 376125, 4: 11307, 7: 798, 9: 232}
+  expected_missing: 4
+split:  # decision D3
+  test_size: 0.2
+features:  # generated from docs/variable_audit.csv (decision column)
+  use: [SEXVAR, GENHLTH, PHYSHLTH, MENTHLTH, EXERANY2, RMVTETH4, CVDINFR4, CVDCRHD4, CVDSTRK3, ASTHMA3, CHCCOPD3, ADDEPEV3, CHCKDNY2, HAVARTH4, MARITAL, EDUCA, RENTHOM1, EMPLOY1, INCOME3, WEIGHT2, HEIGHT3, DECIDE, DIFFWALK, DIFFDRES, DIFFALON, USENOW3, ECIGNOW3, ALCDAY4, AVEDRNK4, DRNK3GE5, _AGE80, _SMOKER3]
+  crosscheck: [_BMI5]  # compare with BMI computed from WEIGHT2/HEIGHT3
+  eval_only: [SOMALE, SOFEMALE, _IMPRACE, _MRACE1, _HISPANC, _RACE, _RACEG21, _RACEGR3, _RACEPRV, _AGEG5YR, _INCOMG1]
+  later: [LSATISFY, EMTSUPRT, SDLONELY, SDHEMPLY, FOODSTMP, SDHFOOD1, SDHBILLS, SDHUTILS, SDHTRNSP, HOWSAFE1, MARIJAN1, MARJSMOK, MARJEAT, MARJVAPE, MARJDAB, MARJOTHR, SSBSUGR2, SSBFRUT3]  # optional modules, not in the model for now
+  leakage_guard: [DIABAGE4, PDIABTS1, PREDIAB2, DIABTYPE, INSULIN1, CHKHEMO3, EYEEXAM1, DIABEYE1, DIABEDU1, FEETSORE]  # must never appear in the features
