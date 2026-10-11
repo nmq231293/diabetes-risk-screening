@@ -1,0 +1,12 @@
+{
+  "source_file": "LLCP2024.XPT",
+  "size_bytes": 1093874240,
+  "sha256": "7d53cf088f858e02bcc029a51cf0408cc68f40a0ebeb02a3c0f73058aab36b1c",
+  "ingested_at_utc": "2026-10-11T07:28:52+00:00",
+  "n_rows": 457670,
+  "n_cols": 301,
+  "parquet_file": "brfss2024_raw.parquet",
+  "parquet_size_bytes": 27779963,
+  "pandas": "2.2.3",
+  "pyarrow": "23.0.1"
+}
