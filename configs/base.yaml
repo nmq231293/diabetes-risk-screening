@@ -3,4 +3,5 @@ paths:  # relative to the data root
   raw_xpt: raw/LLCP2024.XPT
   interim_parquet: interim/brfss2024_raw.parquet
   manifest: manifests/ingestion_manifest.json
-expected_shape: [457670, 345]  # rows, cols; from BRFSS 2024 documentation
+expected_rows: 457670
+required_columns: [SEQNO, _PSU, _LLCPWT, DIABETE4, _BMI5, _AGEG5YR, SEXVAR, _INCOMG1, PHYSHLTH]

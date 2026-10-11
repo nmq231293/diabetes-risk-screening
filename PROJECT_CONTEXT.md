@@ -2,7 +2,7 @@
 I'm a medical doctor studying Machine Learning.
 
 ## Project summary
-Diabetes risk screening from CDC BRFSS 2024 (raw XPT, 457,670 rows, 345 vars). Binary classification, calibrated probability + risk band, FastAPI + static frontend, Docker, Hugging Face Space. Course capstone (classical ML, no deep learning). Full plan lives in the 7-day schedule doc; this file is the short version.
+Diabetes risk screening from CDC BRFSS 2024 (raw XPT, 457,670 rows, 301 columns in the file; the codebook lists 297). Binary classification, calibrated probability + risk band, FastAPI + static frontend, Docker, Hugging Face Space. Course capstone (classical ML, no deep learning). Full plan lives in the 7-day schedule doc; this file is the short version.
 
 ## Repo layout (diabetes-risk-screening/)
 configs/base.yaml | data/{raw,interim,processed,manifests} | notebooks/00..06 (orchestration only) | src/diabetes_risk/{ingestion,preprocessing,features,modeling,evaluation,api} | frontend/ | models/ | reports/{figures,metrics} | docs/ | tests/ | Dockerfile, Makefile, requirements.txt
@@ -44,7 +44,7 @@ diabetes-risk-screening/
 | ID | Decision | Rationale |
 | --- | --- | --- |
 | D1 | Label from `DIABETE4`: code 1 (Yes) = positive; code 3 (No) and code 4 (pre-diabetes/borderline) = negative; drop code 2 (pregnancy only), codes 7, 9 and missing | A real screening tool must distinguish pre-diabetes from diabetes; gestational diabetes is a different condition |
-| D2 | Train/test on BRFSS 2024 (raw XPT, 345 variables); use BRFSS 2025 as external validation (Stretch) | 2024 has 457,670 records. 2025 (356,158 records, missing California, Mississippi, Nevada) has a different state mix, so it tests generalization |
+| D2 | Train/test on BRFSS 2024 (raw XPT, 301 columns in the file; the codebook lists 297); use BRFSS 2025 as external validation (Stretch) | 2024 has 457,670 records. 2025 (356,158 records, missing California, Mississippi, Nevada) has a different state mix, so it tests generalization |
 | D3 | 80/20 stratified split at the start of Day 1; model selection by 5-fold CV on train only; test set used exactly once | Selecting a model on the test set is the most common cause of inflated results |
 | D4 | Primary metric: PR-AUC (average precision). Secondary: ROC-AUC, Brier score, recall/precision at the chosen threshold | Positive class is a minority; probabilities must be trustworthy |
 | D5 | Train on natural class ratio; compare against `class_weight` and SMOTE experimentally | Reweighting rarely improves AUC but distorts probabilities |

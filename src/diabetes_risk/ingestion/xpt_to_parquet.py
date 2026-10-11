@@ -33,9 +33,12 @@ def run_ingestion() -> dict:
     # latin-1 never fails on stray bytes; keep float64 so raw values are untouched
     df = pd.read_sas(raw, format="xport", encoding="latin-1")
 
-    exp_rows, exp_cols = cfg["expected_shape"]
-    if df.shape != (exp_rows, exp_cols):
-        raise ValueError(f"Unexpected shape {df.shape}, expected {(exp_rows, exp_cols)}")
+    n_rows, n_cols = df.shape
+    if n_rows != cfg["expected_rows"]:
+        raise ValueError(f"Unexpected row count {n_rows}, expected {cfg['expected_rows']}")
+    missing = [c for c in cfg["required_columns"] if c not in df.columns]
+    if missing:
+        raise ValueError(f"Missing required columns: {missing}")
 
     out.parent.mkdir(parents=True, exist_ok=True)
     df.to_parquet(out, engine="pyarrow", compression="zstd", index=False)
