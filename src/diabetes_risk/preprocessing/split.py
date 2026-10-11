@@ -35,8 +35,9 @@ def run_label_and_split() -> dict:
     root = data_root()
     src = root / cfg["paths"]["interim_parquet"]
     df = pd.read_parquet(src)
-    if not df["SEQNO"].is_unique:
-        raise ValueError("SEQNO is not unique")
+    key = cfg["id_columns"]
+    if df.duplicated(subset=key).any():
+        raise ValueError(f"{key} does not identify rows uniquely")
 
     y, funnel = make_label(df, cfg)
     train, test = stratified_split(df, y, cfg["split"]["test_size"], cfg["seed"])

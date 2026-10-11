@@ -7,6 +7,7 @@ paths:  # relative to the data root
   test_parquet: processed/test.parquet
   split_manifest: manifests/split_manifest.json
 expected_rows: 457670
+id_columns: [_STATE, SEQNO]  # SEQNO alone repeats across states
 required_columns: [SEQNO, _PSU, _LLCPWT, DIABETE4, _BMI5, _AGEG5YR, SEXVAR, _INCOMG1, PHYSHLTH]
 target:  # decision D1
   source: DIABETE4
