@@ -1,0 +1,28 @@
+{
+  "created_at_utc": "2026-10-11T11:26:41+00:00",
+  "source_parquet": "brfss2024_raw.parquet",
+  "seed": 42,
+  "test_size": 0.2,
+  "label": {
+    "n_input": 457670,
+    "raw_code_counts": {
+      "1": 65809,
+      "2": 3395,
+      "3": 376125,
+      "4": 11307,
+      "7": 798,
+      "9": 232
+    },
+    "n_missing": 4,
+    "n_kept": 453241,
+    "n_dropped": 4429,
+    "n_positive": 65809,
+    "n_negative": 387432
+  },
+  "n_train": 362592,
+  "n_test": 90649,
+  "positives_train": 52647,
+  "positives_test": 13162,
+  "prevalence_train": 0.1452,
+  "prevalence_test": 0.1452
+}
