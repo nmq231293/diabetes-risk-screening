@@ -1,0 +1,11 @@
+services:
+  api:
+    build: .
+    image: diabetes-risk-screening:dev
+    ports:
+      - "7860:7860"
+    environment:
+      DR_MODEL_DIR: /app/models
+    volumes:
+      - ./models:/app/models:ro  # swap the bundle without rebuilding
+    restart: unless-stopped

@@ -1,0 +1,16 @@
+# Keep the build context small: never send data, notebooks or local environments to Docker.
+.git
+.venv
+venv
+data
+notebooks
+reports
+docs
+tests
+**/__pycache__
+**/.ipynb_checkpoints
+.pytest_cache
+*.parquet
+*.XPT
+*.xpt
+.env
