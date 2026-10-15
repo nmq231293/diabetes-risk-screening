@@ -9,6 +9,8 @@ paths:  # relative to the data root
   missing_codes: configs/missing_codes.yaml  # relative to the repo root
   eda_metrics: ../reports/metrics/eda_train.json  # data-root relative: Drive on Colab, repo locally
   figures_dir: ../reports/figures
+  cleaning_funnel: ../reports/metrics/cleaning_funnel_train.json
+  lr_sanity: ../reports/metrics/lr_sanity_train_cv.json
 expected_rows: 457670
 id_columns: [_STATE, SEQNO]  # SEQNO alone repeats across states
 required_columns: [SEQNO, _PSU, _LLCPWT, DIABETE4, _BMI5, _AGEG5YR, SEXVAR, _INCOMG1, PHYSHLTH]
@@ -27,3 +29,22 @@ features:  # generated from docs/variable_audit.csv (decision column)
   eval_only: [SOMALE, SOFEMALE, _IMPRACE, _MRACE1, _HISPANC, _RACE, _RACEG21, _RACEGR3, _RACEPRV, _AGEG5YR, _INCOMG1]
   later: [LSATISFY, EMTSUPRT, SDLONELY, SDHEMPLY, FOODSTMP, SDHFOOD1, SDHBILLS, SDHUTILS, SDHTRNSP, HOWSAFE1, MARIJAN1, MARJSMOK, MARJEAT, MARJVAPE, MARJDAB, MARJOTHR, SSBSUGR2, SSBFRUT3]  # optional modules, not in the model for now
   leakage_guard: [DIABAGE4, PDIABTS1, PREDIAB2, DIABTYPE, INSULIN1, CHKHEMO3, EYEEXAM1, DIABEYE1, DIABEDU1, FEETSORE]  # must never appear in the features
+groups:
+  B: [CVDINFR4, CVDCRHD4, CVDSTRK3, ASTHMA3, CHCCOPD3, ADDEPEV3, CHCKDNY2, HAVARTH4]  # comorbidities, ablated in Day 3
+feature_types:  # how each decoded `use` column is encoded; WEIGHT2/HEIGHT3 only feed BMI
+  binary: [SEXVAR, EXERANY2, CVDINFR4, CVDCRHD4, CVDSTRK3, ASTHMA3, CHCCOPD3, ADDEPEV3, CHCKDNY2, HAVARTH4, DECIDE, DIFFWALK, DIFFDRES, DIFFALON]  # 1 -> 1, 2 -> 0 (SEXVAR: 1 = male)
+  ordinal: [GENHLTH, RMVTETH4, EDUCA, INCOME3, USENOW3]
+  nominal: [MARITAL, RENTHOM1, EMPLOY1, ECIGNOW3, _SMOKER3]
+  numeric: [PHYSHLTH, MENTHLTH, ALCDAY4, AVEDRNK4, DRNK3GE5, _AGE80]
+  bmi_inputs: [WEIGHT2, HEIGHT3]
+plausibility:  # applied after decoding (decoded units); violations -> NaN, counted in the cleaning funnel
+  ranges:
+    HEIGHT3: [91, 244]   # cm
+    WEIGHT2: [23, 363]   # kg
+    AVEDRNK4: [0, 30]    # drinks per drinking day
+    DRNK3GE5: [0, 30]    # binge occasions in 30 days
+  bmi: [12, 100]         # kg/m2, [low, high); outside -> BMI NaN
+  drinker_zero_drinks: true  # ALCDAY4 > 0 but AVEDRNK4 = 0 -> AVEDRNK4 NaN
+lr_sanity:
+  auc_leak_threshold: 0.90     # CV ROC-AUC above this -> suspect leakage
+  univariate_auc_flag: 0.80    # single feature (or its missingness) above this -> inspect

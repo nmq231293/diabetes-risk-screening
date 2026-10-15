@@ -1,0 +1,343 @@
+{
+  "created_at_utc": "2026-10-14T16:25:49+00:00",
+  "split": "train",
+  "n_rows": 362592,
+  "rows_dropped": 0,
+  "label_funnel_ref": "manifests/split_manifest.json",
+  "plausibility_rules": {
+    "ranges": {
+      "HEIGHT3": [
+        91,
+        244
+      ],
+      "WEIGHT2": [
+        23,
+        363
+      ],
+      "AVEDRNK4": [
+        0,
+        30
+      ],
+      "DRNK3GE5": [
+        0,
+        30
+      ]
+    },
+    "bmi": [
+      12,
+      100
+    ],
+    "drinker_zero_drinks": true
+  },
+  "decoding": {
+    "SEXVAR": {
+      "n_valid": 362592,
+      "n_zero_filled_by_skip": 0,
+      "n_missing_code": 0,
+      "n_blank": 0,
+      "n_unexpected": 0
+    },
+    "EXERANY2": {
+      "n_valid": 361640,
+      "n_zero_filled_by_skip": 0,
+      "n_missing_code": 951,
+      "n_blank": 1,
+      "n_unexpected": 0
+    },
+    "CVDINFR4": {
+      "n_valid": 360276,
+      "n_zero_filled_by_skip": 0,
+      "n_missing_code": 2316,
+      "n_blank": 0,
+      "n_unexpected": 0
+    },
+    "CVDCRHD4": {
+      "n_valid": 359111,
+      "n_zero_filled_by_skip": 0,
+      "n_missing_code": 3480,
+      "n_blank": 1,
+      "n_unexpected": 0
+    },
+    "CVDSTRK3": {
+      "n_valid": 361603,
+      "n_zero_filled_by_skip": 0,
+      "n_missing_code": 988,
+      "n_blank": 1,
+      "n_unexpected": 0
+    },
+    "ASTHMA3": {
+      "n_valid": 361285,
+      "n_zero_filled_by_skip": 0,
+      "n_missing_code": 1307,
+      "n_blank": 0,
+      "n_unexpected": 0
+    },
+    "CHCCOPD3": {
+      "n_valid": 361068,
+      "n_zero_filled_by_skip": 0,
+      "n_missing_code": 1521,
+      "n_blank": 3,
+      "n_unexpected": 0
+    },
+    "ADDEPEV3": {
+      "n_valid": 360644,
+      "n_zero_filled_by_skip": 0,
+      "n_missing_code": 1946,
+      "n_blank": 2,
+      "n_unexpected": 0
+    },
+    "CHCKDNY2": {
+      "n_valid": 361189,
+      "n_zero_filled_by_skip": 0,
+      "n_missing_code": 1401,
+      "n_blank": 2,
+      "n_unexpected": 0
+    },
+    "HAVARTH4": {
+      "n_valid": 360799,
+      "n_zero_filled_by_skip": 0,
+      "n_missing_code": 1793,
+      "n_blank": 0,
+      "n_unexpected": 0
+    },
+    "DECIDE": {
+      "n_valid": 346432,
+      "n_zero_filled_by_skip": 0,
+      "n_missing_code": 2358,
+      "n_blank": 13802,
+      "n_unexpected": 0
+    },
+    "DIFFWALK": {
+      "n_valid": 346503,
+      "n_zero_filled_by_skip": 0,
+      "n_missing_code": 1324,
+      "n_blank": 14765,
+      "n_unexpected": 0
+    },
+    "DIFFDRES": {
+      "n_valid": 346631,
+      "n_zero_filled_by_skip": 0,
+      "n_missing_code": 577,
+      "n_blank": 15384,
+      "n_unexpected": 0
+    },
+    "DIFFALON": {
+      "n_valid": 345200,
+      "n_zero_filled_by_skip": 0,
+      "n_missing_code": 1153,
+      "n_blank": 16239,
+      "n_unexpected": 0
+    },
+    "GENHLTH": {
+      "n_valid": 361595,
+      "n_zero_filled_by_skip": 0,
+      "n_missing_code": 995,
+      "n_blank": 2,
+      "n_unexpected": 0
+    },
+    "RMVTETH4": {
+      "n_valid": 355185,
+      "n_zero_filled_by_skip": 0,
+      "n_missing_code": 7405,
+      "n_blank": 2,
+      "n_unexpected": 0
+    },
+    "EDUCA": {
+      "n_valid": 360809,
+      "n_zero_filled_by_skip": 0,
+      "n_missing_code": 1782,
+      "n_blank": 1,
+      "n_unexpected": 0
+    },
+    "INCOME3": {
+      "n_valid": 293530,
+      "n_zero_filled_by_skip": 0,
+      "n_missing_code": 61670,
+      "n_blank": 7392,
+      "n_unexpected": 0
+    },
+    "USENOW3": {
+      "n_valid": 338355,
+      "n_zero_filled_by_skip": 0,
+      "n_missing_code": 759,
+      "n_blank": 23478,
+      "n_unexpected": 0
+    },
+    "MARITAL": {
+      "n_valid": 359382,
+      "n_zero_filled_by_skip": 0,
+      "n_missing_code": 3208,
+      "n_blank": 2,
+      "n_unexpected": 0
+    },
+    "RENTHOM1": {
+      "n_valid": 359508,
+      "n_zero_filled_by_skip": 0,
+      "n_missing_code": 3082,
+      "n_blank": 2,
+      "n_unexpected": 0
+    },
+    "EMPLOY1": {
+      "n_valid": 355988,
+      "n_zero_filled_by_skip": 0,
+      "n_missing_code": 3989,
+      "n_blank": 2615,
+      "n_unexpected": 0
+    },
+    "ECIGNOW3": {
+      "n_valid": 336682,
+      "n_zero_filled_by_skip": 0,
+      "n_missing_code": 1595,
+      "n_blank": 24315,
+      "n_unexpected": 0
+    },
+    "_SMOKER3": {
+      "n_valid": 337277,
+      "n_zero_filled_by_skip": 0,
+      "n_missing_code": 25315,
+      "n_blank": 0,
+      "n_unexpected": 0
+    },
+    "PHYSHLTH": {
+      "n_valid": 353958,
+      "n_zero_filled_by_skip": 0,
+      "n_missing_code": 8632,
+      "n_blank": 2,
+      "n_unexpected": 0
+    },
+    "MENTHLTH": {
+      "n_valid": 356215,
+      "n_zero_filled_by_skip": 0,
+      "n_missing_code": 6376,
+      "n_blank": 1,
+      "n_unexpected": 0
+    },
+    "ALCDAY4": {
+      "n_valid": 327861,
+      "n_zero_filled_by_skip": 0,
+      "n_missing_code": 3581,
+      "n_blank": 31149,
+      "n_unexpected": 1
+    },
+    "AVEDRNK4": {
+      "n_valid": 164603,
+      "n_zero_filled_by_skip": 160916,
+      "n_missing_code": 1952,
+      "n_blank": 35121,
+      "n_unexpected": 0
+    },
+    "DRNK3GE5": {
+      "n_valid": 164035,
+      "n_zero_filled_by_skip": 160914,
+      "n_missing_code": 2141,
+      "n_blank": 35502,
+      "n_unexpected": 0
+    },
+    "_AGE80": {
+      "n_valid": 362592,
+      "n_zero_filled_by_skip": 0,
+      "n_missing_code": 0,
+      "n_blank": 0,
+      "n_unexpected": 0
+    },
+    "WEIGHT2": {
+      "n_valid": 333878,
+      "n_zero_filled_by_skip": 0,
+      "n_missing_code": 18909,
+      "n_blank": 9805,
+      "n_unexpected": 0
+    },
+    "HEIGHT3": {
+      "n_valid": 343609,
+      "n_zero_filled_by_skip": 0,
+      "n_missing_code": 8332,
+      "n_blank": 10648,
+      "n_unexpected": 3
+    }
+  },
+  "plausibility_set_missing": {
+    "range_HEIGHT3": 13,
+    "range_WEIGHT2": 11,
+    "range_AVEDRNK4": 112,
+    "range_DRNK3GE5": 51,
+    "drinker_zero_drinks": 322,
+    "bmi_out_of_range": 153
+  },
+  "features_out": {
+    "n_columns": 34,
+    "columns": [
+      "SEXVAR",
+      "EXERANY2",
+      "CVDINFR4",
+      "CVDCRHD4",
+      "CVDSTRK3",
+      "ASTHMA3",
+      "CHCCOPD3",
+      "ADDEPEV3",
+      "CHCKDNY2",
+      "HAVARTH4",
+      "DECIDE",
+      "DIFFWALK",
+      "DIFFDRES",
+      "DIFFALON",
+      "GENHLTH",
+      "RMVTETH4",
+      "EDUCA",
+      "INCOME3",
+      "USENOW3",
+      "MARITAL",
+      "RENTHOM1",
+      "EMPLOY1",
+      "ECIGNOW3",
+      "_SMOKER3",
+      "PHYSHLTH",
+      "MENTHLTH",
+      "ALCDAY4",
+      "AVEDRNK4",
+      "DRNK3GE5",
+      "_AGE80",
+      "BMI",
+      "DRINKS_PER_MONTH",
+      "N_COMORBIDITIES",
+      "N_DIFFICULTIES"
+    ],
+    "missing_rate": {
+      "SEXVAR": 0.0,
+      "EXERANY2": 0.0026,
+      "CVDINFR4": 0.0064,
+      "CVDCRHD4": 0.0096,
+      "CVDSTRK3": 0.0027,
+      "ASTHMA3": 0.0036,
+      "CHCCOPD3": 0.0042,
+      "ADDEPEV3": 0.0054,
+      "CHCKDNY2": 0.0039,
+      "HAVARTH4": 0.0049,
+      "DECIDE": 0.0446,
+      "DIFFWALK": 0.0444,
+      "DIFFDRES": 0.044,
+      "DIFFALON": 0.048,
+      "GENHLTH": 0.0027,
+      "RMVTETH4": 0.0204,
+      "EDUCA": 0.0049,
+      "INCOME3": 0.1905,
+      "USENOW3": 0.0668,
+      "MARITAL": 0.0089,
+      "RENTHOM1": 0.0085,
+      "EMPLOY1": 0.0182,
+      "ECIGNOW3": 0.0715,
+      "_SMOKER3": 0.0698,
+      "PHYSHLTH": 0.0238,
+      "MENTHLTH": 0.0176,
+      "ALCDAY4": 0.0958,
+      "AVEDRNK4": 0.1034,
+      "DRNK3GE5": 0.104,
+      "_AGE80": 0.0,
+      "BMI": 0.0888,
+      "DRINKS_PER_MONTH": 0.1034,
+      "N_COMORBIDITIES": 0.0,
+      "N_DIFFICULTIES": 0.0385
+    }
+  },
+  "rows_complete_case": 238886,
+  "rows_with_bmi": 330384
+}

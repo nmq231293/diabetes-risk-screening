@@ -6,7 +6,7 @@ Diabetes risk screening from CDC BRFSS 2024 (raw XPT, 457,670 rows, 301 columns;
 Abbreviation: LR = Logistic Regression (classifier), not linear regression.
 
 ## Data facts (verified 2026-10-11 against the real files)
-- XPT: 457,670 rows x 301 columns, no duplicate column names. Ingested to Parquet 2026-10-11: size 1,093,874,240 bytes, sha256 7d53cf088f858e02bcc029a51cf0408cc68f40a0ebeb02a3c0f73058aab36b1c (still to compare with local `Get-FileHash`), Parquet 27,779,963 bytes, pandas 2.2.3, pyarrow 23.0.1. Manifest: data/manifests/ingestion_manifest.json.
+- XPT: 457,670 rows x 301 columns, no duplicate column names. Ingested to Parquet 2026-10-11: size 1,093,874,240 bytes, sha256 7d53cf088f858e02bcc029a51cf0408cc68f40a0ebeb02a3c0f73058aab36b1c (local copy verified equal, 2026-10-14), Parquet 27,779,963 bytes, pandas 2.2.3, pyarrow 23.0.1. Manifest: data/manifests/ingestion_manifest.json.
 - Codebook USCODE24_LLCP_082125.HTML: 297 variables (292 numeric, 5 character).
 - In XPT but not in codebook (5): HPVDSHT, ICFQSTVR, RCSGEND1, RCSXBRTH, USEMRJN4. In codebook but not in XPT (1): RCSBORG1.
 - The earlier figure "345 variables" is not supported by either source; do not use it.
@@ -20,6 +20,9 @@ Abbreviation: LR = Logistic Regression (classifier), not linear regression.
 - Optional-module variables (social determinants, marijuana, sugar-sweetened drinks) have only 25-44% coverage (state-dependent). Excluded from the model for now, kept for later experiments (group M, decision `later`).
 - Variable audit: docs/variable_audit.csv (group A/B/C/D/E/M/T/X, decision, coverage, reason) and docs/data_dictionary.md. Decisions: 32 `use` (+ BMI computed from WEIGHT2/HEIGHT3), 1 `crosscheck` (_BMI5), 11 `eval_only`, 33 `redundant`, 18 `later`, 206 `exclude`, 1 `target`. Feature lists are in configs/base.yaml (`features.use`, `crosscheck`, `eval_only`, `later`, `leakage_guard`). Group B (comorbidities) is used but ablated in Day 3 (with vs without B) because some may be consequences of diabetes.
 - Code decoding: configs/missing_codes.yaml (generated from codebook value labels, 44 variables). Kinds: categorical (valid / missing codes, optional recode), count (88 "None" -> 0, 77/99 -> NaN), alcohol_days (ALCDAY4 -> days per 30), weight_kg (WEIGHT2: 50-776 lb, 9023-9352 = kg+9000), height_cm (HEIGHT3: 200-711 = ft*100+in, 9061-9998 = cm+9000), numeric (_AGE80 18-80), scaled (_BMI5 / 100). AVEDRNK4/DRNK3GE5 blank when ALCDAY4 = 888 -> 0 (structural skip). Implemented in src/diabetes_risk/preprocessing/cleaning.py (stateless, no label).
+- Plausibility rules (Day 2, configs/base.yaml `plausibility`, after decoding, violation -> NaN, no rows dropped): height 91-244 cm, weight 23-363 kg, BMI [12, 100), AVEDRNK4 and DRNK3GE5 0-30, drinker with 0 drinks per drinking day -> AVEDRNK4 NaN. Train funnel (reports/metrics/cleaning_funnel_train.json): height 13, weight 11, BMI 153, AVEDRNK4 112, DRNK3GE5 51, drinker-zero 322 set to NaN; complete cases 238,886; BMI available 330,384.
+- Features (RiskFeatureBuilder, src/diabetes_risk/features/builder.py): 34 columns = 14 binary (1/0), 5 ordinal, 5 nominal, 6 numeric, BMI, DRINKS_PER_MONTH, N_COMORBIDITIES, N_DIFFICULTIES. WEIGHT2/HEIGHT3 only feed BMI. Pipelines: modeling/pipelines.make_model_pipeline(model, 'linear'|'tree', engineered=, exclude=).
+- LR sanity check (reports/metrics/lr_sanity_train_cv.json, 5-fold CV on train, run by Claude on a copy of train.parquet 2026-10-14): CV ROC-AUC 0.8024, PR-AUC 0.3916, train ROC-AUC 0.8030; no leakage flag (threshold 0.90), no univariate AUC > 0.80.
 
 ## Repo layout (diabetes-risk-screening/)
 configs/base.yaml, configs/missing_codes.yaml | data/{raw,interim,processed,manifests} | notebooks/00..06 (orchestration only) | src/diabetes_risk/{ingestion,preprocessing,features,modeling,evaluation,api} | frontend/ | models/ | reports/{figures,metrics} | docs/ | tests/ | Dockerfile, docker-compose.yml, .dockerignore, Makefile, requirements.txt, requirements-api.txt, pytest.ini
@@ -45,23 +48,23 @@ diabetes-risk-screening/
 ├── src/diabetes_risk/
 │   ├── config.py                # load_config, data_root (DR_DATA_ROOT), REPO_ROOT
 │   ├── ingestion/               # xpt_to_parquet.py
-│   ├── preprocessing/           # labels.py, split.py, cleaning.py
-│   ├── features/                # RiskFeatureBuilder (sklearn transformer) - Day 2
-│   ├── modeling/                # model zoo, CV, tuning, calibration, bundle I/O
+│   ├── preprocessing/           # labels.py, split.py, cleaning.py, plausibility.py, funnel.py
+│   ├── features/                # builder.py (RiskFeatureBuilder), preprocessors.py (linear, tree)
+│   ├── modeling/                # pipelines.py, sanity.py; later model zoo, CV, tuning, calibration, bundle I/O
 │   ├── evaluation/              # eda.py; later metrics, thresholds, subgroup analysis
 │   └── api/                     # schemas.py, mapper.py, service.py, main.py
 ├── frontend/                    # index.html, app.js, style.css (served by FastAPI)
 ├── models/                      # champion.joblib + metadata.json (git-ignored)
 ├── reports/                     # figures/, metrics/ (on Colab written to Drive: <data root>/../reports; copy to repo)
 ├── docs/                        # data_dictionary.md, variable_audit.csv, decision_log.md, model_card.md
-├── tests/                       # label/split, cleaning, api mapper/service/roundtrip
+├── tests/                       # label/split, cleaning, features (leakage guards), api mapper/service/roundtrip
 ├── Dockerfile, docker-compose.yml, .dockerignore, Makefile, requirements.txt, requirements-api.txt, README.md
 
 ## Model bundle and API contract (lets API work start before the model exists)
 - The model is one sklearn Pipeline saved with joblib at models/champion.joblib. Its input is a pandas DataFrame with the raw BRFSS-coded columns listed in `features.use` (exact BRFSS codes as float64, NaN for blanks; missing codes must behave like blanks). Decoding (cleaning.py), feature building (BMI etc.) and calibration all happen inside the pipeline, so training, evaluation and the API share one code path.
 - Every custom transformer in the champion must be importable from src/diabetes_risk (not defined in a notebook), or the API and Docker cannot unpickle it.
 - models/metadata.json keys: model_name, version, created_at_utc, features (ordered list = features.use), thresholds {screening, balanced}, risk_bands (list of {name, min_prob, max_prob}, [min, max) with 1.0 in the last band), calibration (string, "isotonic"), training_data {split_manifest sha/date}, metrics_file (path to the JSON with the real metrics), library_versions {package: version}.
-- API: the user form sends human-friendly fields in BRFSS-native units (kg or lb, cm or ft+in, drinking days per week or per month). api/mapper.py converts them to one BRFSS-coded row (weight rounded up, height rounded down, as the codebook says; "unknown" -> first missing code of the variable; drink questions blank when ALCDAY4 = none/unknown), then calls pipeline.predict_proba. Age goes to _AGE80 (18-80, top-coded). Form ranges = codebook codable ranges until Day 2 plausibility rules exist. Questions not in metadata `features` are optional and hidden.
+- API: the user form sends human-friendly fields in BRFSS-native units (kg or lb, cm or ft+in, drinking days per week or per month). api/mapper.py converts them to one BRFSS-coded row (weight rounded up, height rounded down, as the codebook says; "unknown" -> first missing code of the variable; drink questions blank when ALCDAY4 = none/unknown), then calls pipeline.predict_proba. Age goes to _AGE80 (18-80, top-coded). Form ranges should follow the Day 2 plausibility rules (height 91-244 cm, weight 23-363 kg, BMI 12-100, drinks per day <= 30); a form value outside them must be rejected (422), because the pipeline would silently turn it into NaN and impute. Questions not in metadata `features` are optional and hidden.
 - Until the real champion exists, API tests use a tiny dummy pipeline fitted on SYNTHETIC data inside the test (never on BRFSS rows), clearly named dummy; no performance numbers anywhere.
 - Round-trip test (Day 5): 50 test rows through the API mapper path == pipeline.predict_proba on the same rows, compared row by row (batched float32 predictions differ by ~1e-7).
 
@@ -116,7 +119,8 @@ Claude can edit repo files directly on the user's machine (folder D:\Learning\Pr
 - Done (API chat, 2026-10-11): src/diabetes_risk/api/ (schemas.py, mapper.py, service.py, main.py), frontend/ (index.html, app.js, style.css; disclaimer; numbers only from the API), tests/test_api_mapper.py, test_api_service.py (DUMMY pipeline on SYNTHETIC rows), test_api_roundtrip.py (skipped until models/champion.joblib and processed/test.parquet exist), Dockerfile, docker-compose.yml, requirements-api.txt, .dockerignore, Makefile.
 - Local test run (user machine, `make test`, 2026-10-12): 327 passed, 1 skipped (the round-trip test), 1 warning (StarletteDeprecationWarning about httpx in fastapi.testclient; harmless for now).
 - Decided 2026-10-11 (API chat, user approved): Docker base python:3.12-slim (numpy 2.5.3 and scipy 1.18.1 have no Python 3.11 wheels); Docker installs requirements-api.txt (UTF-8 runtime pins, same versions as requirements.txt); form accepts BRFSS-native units; .dockerignore keeps data/ out of the build context.
-- Still open from the user: SHA-256 check of the local XPT; copy eda_train.json and the 4 EDA figures from Drive to reports/ in the repo; `docker compose up --build` not yet reported.
+- Done 2026-10-14: SHA-256 of local XPT verified; eda_train.json + 4 EDA figures copied to reports/; EDA decisions logged; Day 2 code (plausibility.py, funnel.py, features/builder.py, features/preprocessors.py, modeling/pipelines.py, modeling/sanity.py, tests/test_features.py, notebooks/02_preprocessing.ipynb). Test run in Claude's sandbox: 345 passed, 1 skipped.
+- Still open from the user: re-run 02_preprocessing.ipynb on Colab to confirm the two JSON files; `make test` locally; install Docker Desktop (the `docker` command was not found on Windows), then `docker compose up --build`; API form ranges -> plausibility rules (API chat).
 - Open for Day 6: models/champion.joblib is git-ignored, so a Hugging Face Space built from git has no model (choose git LFS in the Space repo or download at startup).
-- Next in main chat: Day 2 plausibility rules + RiskFeatureBuilder + preprocessors + LR sanity check.
+- Next in main chat: Day 3 model zoo + ablations (engineered features, group B) on the shared 5-fold CV.
 - Open decisions: none. Decided 2026-10-11: validate rows + required columns instead of a fixed column count; baseline LR uses age+BMI+sex; group M stays out of the model for now; variable-audit flags resolved by Claude on the user's request; row identity is (_STATE, SEQNO); missing-code map built before EDA; model input = raw BRFSS-coded `features.use` columns with decoding inside the pipeline.
