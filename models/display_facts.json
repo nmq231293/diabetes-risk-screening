@@ -1,0 +1,81 @@
+{
+  "source": "reports/metrics/test_evaluation.json",
+  "model_sha256": "795f5d711fbca180346584a3a95c5030450a29d3167fc2262fc55b0d04bd62aa",
+  "test_set": {
+    "n_rows": 90649,
+    "prevalence": 0.1452
+  },
+  "calibration": {
+    "calibration_in_the_large": 0.0003,
+    "calibration_slope": 1.0286
+  },
+  "operating_points": {
+    "screening": {
+      "threshold": 0.13668422400951385,
+      "sensitivity": 0.8015,
+      "specificity": 0.6733,
+      "ppv": 0.2941,
+      "flagged_rate": 0.3956
+    },
+    "high_specificity": {
+      "threshold": 0.3045978546142578,
+      "sensitivity": 0.4382,
+      "specificity": 0.8996,
+      "ppv": 0.4258,
+      "flagged_rate": 0.1494
+    }
+  },
+  "risk_bands": [
+    {
+      "name": "low",
+      "observed_rate": 0.0185,
+      "share_of_rows": 0.3539
+    },
+    {
+      "name": "moderate",
+      "observed_rate": 0.089,
+      "share_of_rows": 0.2505
+    },
+    {
+      "name": "high",
+      "observed_rate": 0.2127,
+      "share_of_rows": 0.2419
+    },
+    {
+      "name": "very_high",
+      "observed_rate": 0.4222,
+      "share_of_rows": 0.1537
+    }
+  ],
+  "limitations": {
+    "rule": "race/ethnicity groups with observed prevalence at least 0.01 above the mean prediction; the age group with the lowest sensitivity at the screening threshold",
+    "under_prediction": [
+      {
+        "group": "Black non-Hispanic",
+        "predicted": 0.168,
+        "observed": 0.2108,
+        "calibration_in_the_large": 0.0429
+      },
+      {
+        "group": "Other race non-Hispanic",
+        "predicted": 0.119,
+        "observed": 0.1456,
+        "calibration_in_the_large": 0.0266
+      },
+      {
+        "group": "Hispanic",
+        "predicted": 0.1205,
+        "observed": 0.1375,
+        "calibration_in_the_large": 0.017
+      }
+    ],
+    "low_sensitivity": {
+      "group": "18-34",
+      "sensitivity": 0.1137,
+      "ci95": [
+        0.0802,
+        0.1487
+      ]
+    }
+  }
+}

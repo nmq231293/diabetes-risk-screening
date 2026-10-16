@@ -63,6 +63,7 @@ def create_app(model_dir: Path | None = None, frontend_dir: Path | None = None) 
             library_versions={k: str(v) for k, v in (meta.get("library_versions") or {}).items()},
             runtime_versions=runtime_versions(),
             questions=svc.questions(),
+            evaluation_facts=svc.facts,
             warnings=svc.warnings,
         )
 

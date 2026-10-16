@@ -8,7 +8,24 @@ const resultBox = document.getElementById("result");
 const modelLine = document.getElementById("model-line");
 
 const pct = (p) => `${(p * 100).toFixed(1)}%`;
-let calibrated = false; // set from /model-info
+const pct0 = (p) => `${Math.round(p * 100)}%`;
+let facts = null; // evaluation_facts from /model-info (test-set numbers), or null
+
+// User-facing names for the two frozen cut-offs and the risk bands (keys come from the model bundle).
+const CUTOFF_LABELS = {
+  screening: "Screening level",
+  high_specificity: "High-confidence level",
+};
+const BAND_LABELS = { low: "Low", moderate: "Moderate", high: "High", very_high: "Very high" };
+const label = (map, key) => map[key] || key.replace(/_/g, " ");
+const find = (list, key, value) => (list || []).find((x) => x[key] === value);
+
+// "About N in 100"; never "about 0" for small values.
+function inHundred(p) {
+  if (p < 0.005) return "fewer than 1 in 100";
+  if (p > 0.995) return "more than 99 in 100";
+  return `about ${Math.round(p * 100)} in 100`;
+}
 
 function el(tag, text, className) {
   const node = document.createElement(tag);
@@ -68,7 +85,8 @@ function showErrors(detail) {
   const list = el("ul");
   for (const item of items) {
     const field = (item.loc || []).filter((p) => p !== "body").join(".");
-    list.append(el("li", field ? `${field}: ${item.msg}` : item.msg));
+    const msg = String(item.msg).replace(/^Value error,\s*/, ""); // Pydantic prefix, not meant for users
+    list.append(el("li", field ? `${field}: ${msg}` : msg));
     const box = field && document.querySelector(`[data-field="${field.split(".")[0]}"]`);
     if (box) box.classList.add("invalid");
   }
@@ -79,31 +97,59 @@ function showErrors(detail) {
 // Every number shown here comes from the API response.
 function showResult(out) {
   const band = out.risk_band;
+  const bandName = label(BAND_LABELS, band.name);
+  const ops = (facts && facts.operating_points) || {};
   const thresholds = el("ul");
   for (const [name, t] of Object.entries(out.thresholds)) {
     const side = out.flagged[name] ? "at or above" : "below";
-    thresholds.append(el("li", `${name.replace(/_/g, " ")} threshold (${pct(t)}): estimate is ${side} it`));
+    const op = ops[name];
+    const detail = op
+      ? ` In the test set, this level caught ${pct0(op.sensitivity)} of people with diagnosed diabetes and flagged ${pct0(op.flagged_rate)} of everyone.`
+      : "";
+    thresholds.append(el("li", `${label(CUTOFF_LABELS, name)} (${pct(t)}): your estimate is ${side} it.${detail}`));
   }
   const parts = [
     el("h2", "Result"),
     el("p", pct(out.probability), "probability"),
     el("p", "Estimated probability of diagnosed diabetes."),
   ];
-  if (calibrated) {
-    // Frequency reading is only valid for a calibrated model.
-    parts.push(el("p", `About ${Math.round(out.probability * 100)} in 100 survey respondents with a similar estimate reported a diabetes diagnosis.`));
+  if (facts) {
+    // Frequency reading is only shown when test-set calibration facts are loaded.
+    parts.push(el("p", `Among survey respondents with a similar estimate, ${inHundred(out.probability)} reported a diabetes diagnosis.`));
   }
   parts.push(
-    el("p", `Risk band: ${band.name} (${pct(band.min_prob)} to ${pct(band.max_prob)})`, `band band-${band.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`),
-    thresholds,
+    el("p", `Risk band: ${bandName} (${pct(band.min_prob)} to ${pct(band.max_prob)})`, `band band-${band.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`),
   );
+  const bandFact = facts && find(facts.risk_bands, "name", band.name);
+  if (bandFact) {
+    parts.push(el("p", `In the test set, ${pct(bandFact.observed_rate)} of people in this band had diagnosed diabetes.`, "hint"));
+  }
+  parts.push(thresholds);
   if (out.unknown_answers.length) {
     parts.push(el("p", `You answered "don't know" to ${out.unknown_answers.length} question(s); the estimate uses less information.`, "hint"));
   }
+  const limit = limitationText();
+  if (limit) parts.push(el("p", limit, "hint"));
   parts.push(el("p", out.disclaimer, "disclaimer"));
   resultBox.replaceChildren(...parts);
   resultBox.hidden = false;
   resultBox.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// One line of known limits, built from the saved test evaluation (no numbers typed here).
+function limitationText() {
+  const lim = facts && facts.limitations;
+  if (!lim) return "";
+  const bits = [];
+  const groups = (lim.under_prediction || []).map((g) => g.group);
+  if (groups.length) {
+    bits.push(`the model predicted lower risk than was observed for some groups (${groups.join(", ")})`);
+  }
+  const low = lim.low_sensitivity;
+  if (low) {
+    bits.push(`it is less sensitive at ages ${low.group} (the screening level caught ${pct0(low.sensitivity)} of diagnosed people in that age group)`);
+  }
+  return bits.length ? `Known limits: ${bits.join("; and ")}.` : "";
 }
 
 // Visible questions without an answer (sub-questions included).
@@ -164,7 +210,7 @@ async function init() {
     const info = await (await fetch("model-info")).json();
     applyQuestions(new Set(info.questions.map((q) => q.field)));
     modelLine.textContent = `Model: ${info.model_name}, version ${info.version}`;
-    calibrated = Boolean(info.calibration) && !/^none/i.test(info.calibration);
+    facts = info.evaluation_facts || null;
     submitBtn.disabled = false;
   } catch (err) {
     showStatus("Cannot reach the API.");

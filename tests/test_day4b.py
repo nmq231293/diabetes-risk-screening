@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from diabetes_risk.config import load_config
+from diabetes_risk.config import data_root, load_config
 from diabetes_risk.evaluation import test_evaluation as te
 from diabetes_risk.evaluation.thresholds import resolve_bands
 from diabetes_risk.modeling import bundle, freeze, selection
@@ -195,7 +195,10 @@ def test_clinical_checks_mechanics(env):
     assert out["general health excellent -> poor"]["passed"]  # synthetic label was built from GENHLTH
 
 
-@pytest.mark.skipif(not (bundle.model_dir() / bundle.MODEL_FILE).is_file(), reason="needs the real bundle (Day 4b)")
+@pytest.mark.skipif(
+    not (bundle.model_dir() / bundle.MODEL_FILE).is_file() or not (data_root() / CFG["paths"]["train_parquet"]).is_file(),
+    reason="needs the real bundle and processed/train.parquet (Day 4b)",
+)
 def test_real_bundle_passes_clinical_checks():
     from diabetes_risk.evaluation import clinical_checks as cc
     model = joblib.load(bundle.model_dir() / bundle.MODEL_FILE)

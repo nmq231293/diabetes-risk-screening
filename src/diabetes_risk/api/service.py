@@ -39,6 +39,9 @@ SMOKE_FORM = ScreeningForm.model_validate({
 })
 
 
+FACTS_FILE = "display_facts.json"
+
+
 class ModelNotReadyError(RuntimeError):
     """Raised when a prediction is requested before a valid bundle is loaded."""
 
@@ -125,6 +128,7 @@ class ModelService:
         self.thresholds: dict[str, float] = {}
         self.bands: list[RiskBand] = []
         self.warnings: list[str] = []
+        self.facts: dict | None = None  # test-set facts shown by the web page (models/display_facts.json)
         self.reason = "model not loaded yet"
         self._pos_index = 1
 
@@ -185,6 +189,7 @@ class ModelService:
         except (OSError, KeyError) as exc:
             notes.append(f"could not compare with config features: {exc}")
 
+        self.facts = self._load_facts(meta, thresholds, notes)
         self.pipeline, self.metadata, self.features = pipeline, meta, features
         self.thresholds, self.bands, self.warnings = thresholds, bands, notes
         self._pos_index = classes.index(1)
@@ -193,6 +198,25 @@ class ModelService:
         except Exception:
             self.pipeline = None
             raise
+
+    def _load_facts(self, meta: dict, thresholds: dict[str, float], notes: list[str]) -> dict | None:
+        """Read display_facts.json; on any mismatch return None and add a warning (never blocks predictions)."""
+        path = self.model_dir / FACTS_FILE
+        if not path.is_file():
+            notes.append(f"{FACTS_FILE} not found: the web page cannot show test-set facts")
+            return None
+        try:
+            facts = json.loads(path.read_text(encoding="utf-8"))
+            shas = {meta.get("model_sha256"), (meta.get("reserialized") or {}).get("from_sha256")}
+            if facts["model_sha256"] not in shas:
+                raise ValueError("model_sha256 differs from metadata.json")
+            for name, op in facts["operating_points"].items():
+                if name not in thresholds or abs(float(op["threshold"]) - thresholds[name]) > 1e-9:
+                    raise ValueError(f"threshold {name} differs from metadata.json")
+            return facts
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            notes.append(f"{FACTS_FILE} ignored: {exc}")
+            return None
 
     def _probability(self, row) -> float:
         p = float(self.pipeline.predict_proba(row)[0, self._pos_index])

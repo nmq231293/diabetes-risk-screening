@@ -256,5 +256,6 @@ class ModelInfo(BaseModel):
     library_versions: dict[str, str] = {}
     runtime_versions: dict[str, str] = {}
     questions: list[QuestionUse]
+    evaluation_facts: Optional[dict] = None  # test-set facts from models/display_facts.json
     warnings: list[str] = []
     disclaimer: str = DISCLAIMER
