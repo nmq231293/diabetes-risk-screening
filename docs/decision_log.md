@@ -74,3 +74,9 @@ Numbers from reports/metrics/model_zoo_round1.json, model_zoo_round2.json, ablat
 - Learning curve (LightGBM, full train): CV PR-AUC 0.3791 (14.5k rows) -> 0.4115 (116k) -> 0.4160 (203k) -> 0.4177 (290k); train-CV gap 0.4729 -> 0.0460. Still rising slightly at full size but flattening: more rows of the same data would add little; gains must come from regularisation/tuning or new information.
 - Environment note: Colab ran Python 3.13.16, pandas 2.2.3, numpy 2.1.3 (requirements.txt pins pandas 3.0.6, numpy 2.5.3; Docker uses Python 3.12). Metrics are unaffected, but the Day 4 champion bundle must be built with the pinned versions and load-tested in Docker.
 - Pending user decisions: (1) add RF to round 2 for completeness under the "within noise of #3" rule; (2) keep or drop the engineered features (no effect either way); (3) keep group B in the main model (D6 allows it; limitation stated) or report a B-free model as the main one.
+
+## 2026-10-16: Day 3 decisions (user approved Claude's recommendations)
+
+- RF is added to round 2 (full train, same folds) because it was borderline within noise of #3 in round 1; run via the "Round 2 completion" cell in notebooks/04_training_tuning.ipynb, which updates model_zoo_round2.json. Day 4 tuning candidates are taken from that file.
+- Engineered features are dropped for the champion (`engineered=False`): no measurable gain (LR -0.0003, LightGBM 0.0000 PR-AUC), and N_COMORBIDITIES would split SHAP attributions with the individual comorbidities. BMI is still built. The API form is unchanged (derived features never had their own questions).
+- Group B stays in the main model (users can report these conditions; D6 allows them). The report states the reverse-causation / spectrum-bias limitation and gives a B-free model as a sensitivity analysis; the group B ablation is re-run on the tuned champion in Day 4.
