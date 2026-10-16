@@ -12,7 +12,16 @@ from diabetes_risk.api.mapper import (
     form_to_codes,
     to_brfss_row,
 )
-from diabetes_risk.api.schemas import ScreeningForm
+from diabetes_risk.api.schemas import (
+    BINGE_MAX,
+    DRINKS_MAX,
+    HEIGHT_CM_RANGE,
+    HEIGHT_TOTAL_IN_RANGE,
+    LB_TO_KG,
+    WEIGHT_RANGE,
+    ScreeningForm,
+    form_bmi,
+)
 from diabetes_risk.config import load_config
 from diabetes_risk.preprocessing.cleaning import clean_frame, load_missing_codes
 
@@ -114,7 +123,7 @@ def test_out_of_domain_values_are_rejected(answers):
     ({"weight_unit": "kg", "weight": 352}, 9352),
     ({"weight_unit": "lb", "weight": 176}, 176),
     ({"weight_unit": "lb", "weight": 175.4}, 176),
-    ({"weight_unit": "lb", "weight": 50}, 50),
+    ({"weight_unit": "lb", "weight": 51}, 51),  # 50 lb = 22.7 kg is below the plausibility limit
     ({"weight_unit": "unknown"}, 7777),
 ])
 def test_weight_codes(answers, expected):
@@ -123,7 +132,7 @@ def test_weight_codes(answers, expected):
 
 @pytest.mark.parametrize("answers", [
     {"weight_unit": "kg", "weight": 22}, {"weight_unit": "kg", "weight": 352.5},
-    {"weight_unit": "lb", "weight": 49}, {"weight_unit": "lb", "weight": 777},
+    {"weight_unit": "lb", "weight": 50}, {"weight_unit": "lb", "weight": 777},
     {"weight_unit": "kg"}, {"weight": 80}, {"weight_unit": "unknown", "weight": 80},
     {"weight_unit": "stone", "weight": 12},
 ])
@@ -175,8 +184,8 @@ def test_invalid_day_counts_are_rejected(value):
     ({"alcohol_frequency": "per_week", "alcohol_days": 3, "drinks_per_occasion": 2, "binge_occasions": 0}, 103, 2, 88),
     ({"alcohol_frequency": "per_week", "alcohol_days": 7, "drinks_per_occasion": "unknown",
       "binge_occasions": "unknown"}, 107, 77, 77),
-    ({"alcohol_frequency": "per_month", "alcohol_days": 1, "drinks_per_occasion": 0, "binge_occasions": 76}, 201, 88, 76),
-    ({"alcohol_frequency": "per_month", "alcohol_days": 30, "drinks_per_occasion": 76, "binge_occasions": 4}, 230, 76, 4),
+    ({"alcohol_frequency": "per_month", "alcohol_days": 1, "drinks_per_occasion": 1, "binge_occasions": 30}, 201, 1, 30),
+    ({"alcohol_frequency": "per_month", "alcohol_days": 30, "drinks_per_occasion": 30, "binge_occasions": 4}, 230, 30, 4),
 ])
 def test_alcohol_codes_follow_brfss_skip_pattern(answers, alc, drinks, binge):
     c = codes(**answers)
@@ -195,6 +204,9 @@ def test_alcohol_codes_follow_brfss_skip_pattern(answers, alc, drinks, binge):
     {"alcohol_frequency": "unknown", "binge_occasions": 1},
     {"drinks_per_occasion": 2},
     {"alcohol_frequency": "per_week", "alcohol_days": 2, "drinks_per_occasion": 77},
+    {"alcohol_frequency": "per_week", "alcohol_days": 2, "drinks_per_occasion": 31},  # plausibility: <= 30
+    {"alcohol_frequency": "per_week", "alcohol_days": 2, "binge_occasions": 31},
+    {"alcohol_frequency": "per_week", "alcohol_days": 2, "drinks_per_occasion": 0},  # drinker with 0 drinks
 ])
 def test_invalid_alcohol_answers_are_rejected(answers):
     with pytest.raises(ValidationError):
@@ -278,7 +290,10 @@ def make_synthetic_brfss_rows(n: int, seed: int = 0) -> pd.DataFrame:
                 row[col] = pick(valid, missing, [max(valid + missing) + 1])
             elif kind == "count":
                 lo, hi = rule["range"]
-                row[col] = pick(list(range(lo, hi + 1)) + rule["zero"] * 20, missing, [hi + 3])
+                if col == "AVEDRNK4":  # plausible drinker answers only: 1-30, no "none"
+                    row[col] = pick(list(range(1, 31)), missing, [hi + 3])
+                else:
+                    row[col] = pick(list(range(lo, min(hi, 30) + 1)) + rule["zero"] * 20, missing, [hi + 3])
             elif kind == "numeric":
                 row[col] = float(rng.integers(18, 81))
             elif kind == "weight_kg":
@@ -297,7 +312,15 @@ def make_synthetic_brfss_rows(n: int, seed: int = 0) -> pd.DataFrame:
 
 def test_inverse_mapping_reproduces_decoded_values():
     raw = make_synthetic_brfss_rows(400, seed=1)[FEATURES]
-    forms = [ScreeningForm.model_validate(form_from_brfss_row(r)) for r in raw.to_dict("records")]
+    forms, keep = [], []
+    for i, r in enumerate(raw.to_dict("records")):
+        try:
+            forms.append(ScreeningForm.model_validate(form_from_brfss_row(r)))
+            keep.append(i)
+        except NotRepresentableError:
+            continue  # implausible height/weight combination (BMI rule)
+    assert len(keep) >= 0.8 * len(raw)
+    raw = raw.iloc[keep].reset_index(drop=True)
     rebuilt = pd.concat([to_brfss_row(f, FEATURES) for f in forms], ignore_index=True)
     expected, _ = clean_frame(raw, SPEC)
     got, _ = clean_frame(rebuilt, SPEC)
@@ -310,3 +333,66 @@ def test_values_outside_form_ranges_are_not_representable(col, value):
     row[col] = value
     with pytest.raises(NotRepresentableError):
         form_from_brfss_row(row)
+
+
+@pytest.mark.parametrize("codes_", [
+    {"WEIGHT2": 50},                                   # 22.7 kg
+    {"WEIGHT2": 9300, "HEIGHT3": 9150},                # 300 kg at 150 cm -> BMI 133
+    {"ALCDAY4": 105, "AVEDRNK4": 45},                  # 45 drinks per drinking day
+    {"ALCDAY4": 105, "AVEDRNK4": 3, "DRNK3GE5": 40},   # 40 binge occasions
+    {"ALCDAY4": 105, "AVEDRNK4": 88},                  # drinker reporting no drinks
+])
+def test_implausible_rows_are_not_representable(codes_):
+    row = make_synthetic_brfss_rows(1, seed=2).iloc[0].to_dict()
+    row.update(WEIGHT2=9080, HEIGHT3=9170, ALCDAY4=888, AVEDRNK4=np.nan, DRNK3GE5=np.nan)
+    row.update(codes_)
+    if row["ALCDAY4"] == 105 and np.isnan(row["DRNK3GE5"]):
+        row["DRNK3GE5"] = 1
+    with pytest.raises(NotRepresentableError):
+        form_from_brfss_row(row)
+
+
+# ---------- plausibility rules (shared with the model pipeline) ----------
+
+@pytest.mark.parametrize("answers", [
+    {"weight_unit": "kg", "weight": 23, "height_unit": "cm", "height_cm": 200},     # BMI 5.8
+    {"weight_unit": "kg", "weight": 352, "height_unit": "cm", "height_cm": 150},    # BMI 156
+    {"weight_unit": "lb", "weight": 60, "height_unit": "ft_in", "height_ft": 7, "height_in": 0},
+])
+def test_implausible_bmi_is_rejected(answers):
+    with pytest.raises(ValidationError, match="BMI"):
+        ScreeningForm(**{**BASE, **answers})
+
+
+def test_plausible_bmi_edges_are_accepted():
+    assert form_bmi(ScreeningForm(**BASE, weight_unit="kg", weight=80, height_unit="cm", height_cm=170)) == \
+        pytest.approx(27.68, abs=0.01)
+    assert form_bmi(ScreeningForm(**BASE, weight_unit="kg", weight=80)) is None  # no height -> no check
+
+
+def test_form_ranges_stay_inside_the_pipeline_plausibility_rules():
+    rules = load_config()["plausibility"]["ranges"]
+    w_lo, w_hi = rules["WEIGHT2"]
+    h_lo, h_hi = rules["HEIGHT3"]
+    assert w_lo <= WEIGHT_RANGE["kg"][0] and WEIGHT_RANGE["kg"][1] <= w_hi
+    assert w_lo <= WEIGHT_RANGE["lb"][0] * LB_TO_KG and WEIGHT_RANGE["lb"][1] * LB_TO_KG <= w_hi
+    assert w_lo > (WEIGHT_RANGE["lb"][0] - 1) * LB_TO_KG  # the lowest pound value is not stricter than needed
+    assert h_lo <= HEIGHT_CM_RANGE[0] and HEIGHT_CM_RANGE[1] <= h_hi
+    assert h_lo <= HEIGHT_TOTAL_IN_RANGE[0] * 2.54 and HEIGHT_TOTAL_IN_RANGE[1] * 2.54 <= h_hi
+    assert DRINKS_MAX == rules["AVEDRNK4"][1] and BINGE_MAX == rules["DRNK3GE5"][1]
+
+
+def test_accepted_form_never_produces_nan_from_plausibility_rules():
+    """Every value the form accepts survives the pipeline's plausibility rules unchanged."""
+    from diabetes_risk.features.builder import build_features
+    from diabetes_risk.modeling.pipelines import make_feature_builder
+
+    b = make_feature_builder()
+    forms = [
+        full_form(weight_unit="lb", weight=51, height_unit="ft_in", height_cm=None, height_ft=4, height_in=6),
+        full_form(weight_unit="kg", weight=352, height_unit="cm", height_cm=244),
+        full_form(alcohol_frequency="per_week", alcohol_days=7, drinks_per_occasion=30, binge_occasions=30),
+    ]
+    rows = pd.concat([to_brfss_row(f, FEATURES) for f in forms], ignore_index=True)
+    _, report = build_features(rows, b.spec, b.feature_types, b.plausibility, comorbidities=b.comorbidities)
+    assert all(n == 0 for n in report["plausibility"].values()), report["plausibility"]

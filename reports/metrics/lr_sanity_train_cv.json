@@ -1,5 +1,5 @@
 {
-  "created_at_utc": "2026-10-14T16:28:44+00:00",
+  "created_at_utc": "2026-10-15T17:44:55+00:00",
   "split": "train",
   "cv": "StratifiedKFold(n_splits=5, shuffle=True, random_state=42)",
   "n_rows": 362592,
@@ -12,7 +12,7 @@
       "mean": 0.8024,
       "sd": 0.0015,
       "folds": [
-        0.803,
+        0.8029,
         0.8009,
         0.8046,
         0.801,
@@ -24,15 +24,15 @@
       "sd": 0.0024,
       "folds": [
         0.3889,
-        0.3906,
-        0.3901,
+        0.3907,
+        0.3903,
         0.3935,
         0.3946
       ]
     },
     "log_loss": {
       "mean": 0.3386,
-      "sd": 0.0005,
+      "sd": 0.0006,
       "folds": [
         0.3386,
         0.3393,
@@ -71,7 +71,7 @@
       "folds": [
         0.3934,
         0.3928,
-        0.3929,
+        0.393,
         0.3923,
         0.3915
       ]
@@ -80,7 +80,7 @@
       "mean": 0.3382,
       "sd": 0.0001,
       "folds": [
-        0.3382,
+        0.3383,
         0.3381,
         0.3384,
         0.3381,
@@ -94,12 +94,12 @@
         0.1047,
         0.1047,
         0.1047,
-        0.1048,
+        0.1047,
         0.1048
       ]
     }
   },
-  "fit_time_s_mean": 5.7,
+  "fit_time_s_mean": 14.4,
   "flags": {
     "auc_leak_threshold": 0.9,
     "suspect_leakage": false,
@@ -108,31 +108,31 @@
     "train_minus_cv_roc_auc": 0.0006
   },
   "top_coefficients": {
-    "cat__GENHLTH_1.0": -1.1285,
-    "num___AGE80": 0.6601,
-    "cat__GENHLTH_5.0": 0.6132,
-    "cat__GENHLTH_4.0": 0.5143,
-    "cat__GENHLTH_2.0": -0.4523,
-    "cat__EMPLOY1_6.0": -0.4319,
-    "num__BMI": 0.3674,
-    "cat__CHCKDNY2_0.0": -0.3558,
-    "cat__EMPLOY1_8.0": 0.312,
-    "num__ALCDAY4": -0.2815,
-    "cat__SEXVAR_0.0": -0.2782,
-    "cat__RMVTETH4_0.0": -0.2396,
-    "cat__CHCKDNY2_1.0": 0.2343,
-    "cat__EDUCA_1.0": 0.2126,
-    "cat__EMPLOY1_2.0": -0.2024,
-    "cat__DECIDE_nan": -0.1993,
-    "cat__CHCCOPD3_1.0": -0.199,
-    "cat__CVDINFR4_0.0": -0.1892,
-    "cat__MARITAL_6.0": -0.1863,
-    "cat__USENOW3_2.0": -0.1855,
-    "cat__CVDSTRK3_nan": -0.1799,
-    "cat__DIFFWALK_0.0": -0.1697,
-    "cat__RENTHOM1_nan": -0.1681,
-    "cat__EXERANY2_1.0": -0.1669,
-    "cat__EDUCA_6.0": -0.1588
+    "cat__GENHLTH_1.0": -1.1241,
+    "num___AGE80": 0.6602,
+    "cat__GENHLTH_5.0": 0.6106,
+    "cat__GENHLTH_4.0": 0.517,
+    "cat__GENHLTH_2.0": -0.4525,
+    "cat__EMPLOY1_6.0": -0.4175,
+    "num__BMI": 0.3667,
+    "cat__CHCKDNY2_0.0": -0.3578,
+    "cat__EMPLOY1_8.0": 0.309,
+    "num__ALCDAY4": -0.283,
+    "cat__SEXVAR_0.0": -0.2805,
+    "cat__RMVTETH4_0.0": -0.2415,
+    "cat__CHCKDNY2_1.0": 0.2354,
+    "cat__EMPLOY1_2.0": -0.2027,
+    "cat__CHCCOPD3_1.0": -0.1989,
+    "cat__DECIDE_nan": -0.1985,
+    "cat__EDUCA_1.0": 0.1982,
+    "cat__MARITAL_6.0": -0.1948,
+    "cat__CVDINFR4_0.0": -0.1876,
+    "cat__USENOW3_2.0": -0.1876,
+    "cat__CVDSTRK3_nan": -0.1739,
+    "cat__DIFFWALK_0.0": -0.1703,
+    "cat__RENTHOM1_nan": -0.1692,
+    "cat__EXERANY2_1.0": -0.1685,
+    "cat__EDUCA_6.0": -0.1567
   },
   "univariate_auc": {
     "GENHLTH": {

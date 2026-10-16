@@ -4,15 +4,27 @@ from __future__ import annotations
 import math
 from typing import Annotated, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator, model_validator
+
+from diabetes_risk.config import load_config
+from diabetes_risk.preprocessing.cleaning import LB_TO_KG
 
 Unknown = Literal["unknown"]
 YesNo = Literal["yes", "no", "unknown"]
 DayCount = Annotated[int, Field(ge=0, le=30)]
-DrinkCount = Annotated[int, Field(ge=0, le=76)]
 
-# Codable ranges from the BRFSS 2024 codebook (WEIGHT2, HEIGHT3, HTIN4, HTM4).
-WEIGHT_RANGE = {"kg": (23, 352), "lb": (50, 776)}
+# Plausibility rules shared with the model pipeline (configs/base.yaml `plausibility`).
+# A value the pipeline would turn into NaN is rejected here (422) instead of silently imputed.
+PLAUSIBILITY = load_config()["plausibility"]
+DRINKS_MAX = int(PLAUSIBILITY["ranges"]["AVEDRNK4"][1])
+BINGE_MAX = int(PLAUSIBILITY["ranges"]["DRNK3GE5"][1])
+BMI_RANGE = tuple(PLAUSIBILITY["bmi"])  # [low, high)
+DrinksPerDay = Annotated[int, Field(ge=0, le=DRINKS_MAX)]
+BingeCount = Annotated[int, Field(ge=0, le=BINGE_MAX)]
+
+# Codebook codable ranges (WEIGHT2, HEIGHT3) narrowed to the plausibility rules:
+# 50 lb = 22.7 kg is below the 23 kg limit, so the lowest accepted pound value is 51.
+WEIGHT_RANGE = {"kg": (23, 352), "lb": (51, 776)}
 HEIGHT_CM_RANGE = (91, 244)
 HEIGHT_FT_RANGE = (3, 7)
 HEIGHT_TOTAL_IN_RANGE = (36, 95)
@@ -101,8 +113,8 @@ class ScreeningForm(BaseModel):
 
     alcohol_frequency: Optional[Literal["none", "per_week", "per_month", "unknown"]] = None
     alcohol_days: Optional[int] = Field(default=None, validate_default=True)
-    drinks_per_occasion: Optional[DrinkCount | Unknown] = Field(default=None, validate_default=True)
-    binge_occasions: Optional[DrinkCount | Unknown] = Field(default=None, validate_default=True)
+    drinks_per_occasion: Optional[DrinksPerDay | Unknown] = Field(default=None, validate_default=True)
+    binge_occasions: Optional[BingeCount | Unknown] = Field(default=None, validate_default=True)
 
     @field_validator("weight")
     @classmethod
@@ -169,7 +181,36 @@ class ScreeningForm(BaseModel):
         # BRFSS skips these questions unless the person drank in the past 30 days.
         if v is not None and info.data.get("alcohol_frequency") not in ALCOHOL_DAYS_RANGE:
             raise ValueError(f"{info.field_name} is only asked when alcohol_frequency is 'per_week' or 'per_month'")
+        if info.field_name == "drinks_per_occasion" and v == 0 and PLAUSIBILITY.get("drinker_zero_drinks"):
+            raise ValueError("drinks_per_occasion must be at least 1 when you drank on some days "
+                             "(choose \"Don't know\" if unsure)")
         return v
+
+    @model_validator(mode="after")
+    def _check_bmi(self) -> ScreeningForm:
+        bmi = form_bmi(self)
+        lo, hi = BMI_RANGE
+        if bmi is not None and not lo <= bmi < hi:
+            raise ValueError(f"weight and height give a BMI of {bmi:.1f}, outside the plausible range "
+                             f"{lo}-{hi}; please check both values")
+        return self
+
+
+def form_bmi(form: ScreeningForm) -> float | None:
+    """BMI exactly as the pipeline will compute it from the coded (rounded) height and weight."""
+    if form.weight_unit == "kg":
+        kg = float(round_weight(form.weight))
+    elif form.weight_unit == "lb":
+        kg = round_weight(form.weight) * LB_TO_KG
+    else:
+        return None
+    if form.height_unit == "cm":
+        cm = float(round_height(form.height_cm))
+    elif form.height_unit == "ft_in":
+        cm = form.height_ft * 30.48 + round_height(form.height_in) * 2.54
+    else:
+        return None
+    return kg / (cm / 100) ** 2
 
 
 class RiskBandOut(BaseModel):

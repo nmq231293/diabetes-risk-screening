@@ -7,8 +7,13 @@ import numpy as np
 import pandas as pd
 
 from diabetes_risk.api.schemas import (
+    BINGE_MAX,
+    BMI_RANGE,
+    DRINKS_MAX,
     HEIGHT_CM_RANGE,
     HEIGHT_TOTAL_IN_RANGE,
+    LB_TO_KG,
+    WEIGHT_RANGE,
     ScreeningForm,
     round_height,
     round_weight,
@@ -203,7 +208,8 @@ def form_from_brfss_row(row: Mapping[str, float]) -> dict:
     """Form answers that reproduce the decoded value of every supported column in `row`.
 
     Codes that decode to NaN (missing, refused, blank, unexpected) become "unknown".
-    Raises NotRepresentableError for valid values outside the form's ranges.
+    Raises NotRepresentableError for valid values outside the form's ranges, including
+    values the plausibility rules reject (the form refuses them, so no answer reproduces them).
     """
     v = {c: float(row[c]) if row.get(c) is not None else np.nan for c in SUPPORTED_COLUMNS}
     form: dict = {}
@@ -227,11 +233,16 @@ def form_from_brfss_row(row: Mapping[str, float]) -> dict:
 
     w = v["WEIGHT2"]
     if _is_code(w, 50, 776):
+        if not WEIGHT_RANGE["lb"][0] <= w <= WEIGHT_RANGE["lb"][1]:
+            raise NotRepresentableError(f"WEIGHT2={w}")
         form.update(weight_unit="lb", weight=w)
+        kg = w * LB_TO_KG
     elif _is_code(w, 9023, 9352):
         form.update(weight_unit="kg", weight=w - 9000)
+        kg = w - 9000
     else:
         form["weight_unit"] = "unknown"
+        kg = None
 
     h = v["HEIGHT3"]
     if _is_code(h, 200, 711) and h % 100 < 12:
@@ -240,12 +251,17 @@ def form_from_brfss_row(row: Mapping[str, float]) -> dict:
         if not lo <= ft * 12 + inch <= hi:
             raise NotRepresentableError(f"HEIGHT3={h}")
         form.update(height_unit="ft_in", height_ft=ft, height_in=inch)
+        cm = ft * 30.48 + inch * 2.54
     elif _is_code(h, 9061, 9998):
         if not HEIGHT_CM_RANGE[0] <= h - 9000 <= HEIGHT_CM_RANGE[1]:
             raise NotRepresentableError(f"HEIGHT3={h}")
         form.update(height_unit="cm", height_cm=h - 9000)
+        cm = h - 9000
     else:
         form["height_unit"] = "unknown"
+        cm = None
+    if kg is not None and cm is not None and not BMI_RANGE[0] <= kg / (cm / 100) ** 2 < BMI_RANGE[1]:
+        raise NotRepresentableError(f"BMI from WEIGHT2={w}, HEIGHT3={h}")
 
     a = v["ALCDAY4"]
     if _is_code(a, 101, 107):
@@ -255,8 +271,13 @@ def form_from_brfss_row(row: Mapping[str, float]) -> dict:
     else:
         form["alcohol_frequency"] = "none" if a == 888 else "unknown"
     if form["alcohol_frequency"] in DRINKING:
-        for field, col in DRINK_COUNTS.items():
-            form[field] = _count_from_code(v[col], 76)
+        for (field, col), hi in zip(DRINK_COUNTS.items(), (DRINKS_MAX, BINGE_MAX)):
+            value = _count_from_code(v[col], 76)
+            if value != "unknown" and value > hi:
+                raise NotRepresentableError(f"{col}={v[col]}")
+            form[field] = value
+        if form["drinks_per_occasion"] == 0:
+            raise NotRepresentableError("AVEDRNK4 = none although ALCDAY4 reports drinking days")
     elif any(not np.isnan(v[col]) for col in DRINK_COUNTS.values()):
         raise NotRepresentableError("drink counts present although ALCDAY4 skips them")
 

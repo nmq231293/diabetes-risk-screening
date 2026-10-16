@@ -49,7 +49,7 @@ All figures below come from eda_train.json (TRAIN only; test set untouched).
 
 ## 2026-10-14: Day 2 preprocessing decisions
 
-Numbers from reports/metrics/cleaning_funnel_train.json and lr_sanity_train_cv.json (TRAIN only). Both were produced by Claude on a copy of processed/train.parquet with the pinned scikit-learn 1.9.1 / pandas 3.0.6; re-run notebooks/02_preprocessing.ipynb on Colab to confirm.
+Numbers from reports/metrics/cleaning_funnel_train.json and lr_sanity_train_cv.json (TRAIN only). First produced by Claude on a copy of processed/train.parquet (scikit-learn 1.9.1, pandas 3.0.6), then re-run on Colab via notebooks/02_preprocessing.ipynb (cleaning funnel 2026-10-15T17:41:58Z, LR 2026-10-15T17:44:55Z); the repo files are the Colab versions. The funnel is identical; LR CV means are identical, single fold values differ by at most 0.0002 (library builds), so no conclusion changes.
 
 - Plausibility rules (configs/base.yaml `plausibility`, applied after decoding, violations -> NaN, no rows dropped): height 91-244 cm, weight 23-363 kg, BMI [12, 100), drinks per drinking day 0-30, binge occasions 0-30, drinker reporting 0 drinks per drinking day -> AVEDRNK4 NaN. Anthropometric limits follow the observed range of CDC's own derived variables (_BMI5 present only for BMI 12.05-98.44 in train) so the rule set stays close to CDC's edits; the drink caps are clinical judgement.
 - Rows set to NaN on train: height 13, weight 11, BMI out of range 153, AVEDRNK4 > 30 112, DRNK3GE5 > 30 51, drinker with 0 drinks 322. Complete cases 238,886 of 362,592; BMI available for 330,384.

@@ -166,6 +166,8 @@ def test_predict_reports_unknown_answers(client):
 @pytest.mark.parametrize("override", [
     {"age": 17}, {"sex": "x"}, {"general_health": "great"}, {"extra_field": 1},
     {"physical_unwell_days": 31}, {"weight_unit": "kg", "weight": 500},
+    {"weight_unit": "kg", "weight": 23, "height_unit": "cm", "height_cm": 200},  # BMI 5.8
+    {"alcohol_frequency": "per_week", "alcohol_days": 2, "drinks_per_occasion": 31, "binge_occasions": 0},
 ])
 def test_predict_rejects_invalid_input(client, override):
     body = {**payload(), **override}
