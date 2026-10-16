@@ -1,0 +1,1054 @@
+{
+  "created_at_utc": "2026-10-16T08:14:37+00:00",
+  "split": "train",
+  "cv": "StratifiedKFold(n_splits=5, shuffle=True, random_state=42)",
+  "fold_fingerprint": "c243ad76620ee145",
+  "n_rows": 362592,
+  "sample_size": null,
+  "prevalence": 0.1452,
+  "n_raw_inputs": 32,
+  "n_jobs": 1,
+  "cv_n_jobs": 5,
+  "library_versions": {
+    "python": "3.13.16",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "xgboost": "3.4.1",
+    "imbalanced-learn": "0.14.2",
+    "pandas": "2.2.3",
+    "numpy": "2.1.3"
+  },
+  "experiment": "feature_ablation",
+  "variants": {
+    "lr|base": {
+      "name": "lr"
+    },
+    "lr|no_engineered": {
+      "name": "lr",
+      "engineered": false
+    },
+    "lr|no_groupB": {
+      "name": "lr",
+      "exclude": [
+        "CVDINFR4",
+        "CVDCRHD4",
+        "CVDSTRK3",
+        "ASTHMA3",
+        "CHCCOPD3",
+        "ADDEPEV3",
+        "CHCKDNY2",
+        "HAVARTH4"
+      ]
+    },
+    "lr|no_engineered_no_groupB": {
+      "name": "lr",
+      "engineered": false,
+      "exclude": [
+        "CVDINFR4",
+        "CVDCRHD4",
+        "CVDSTRK3",
+        "ASTHMA3",
+        "CHCCOPD3",
+        "ADDEPEV3",
+        "CHCKDNY2",
+        "HAVARTH4"
+      ]
+    },
+    "lgbm|base": {
+      "name": "lgbm"
+    },
+    "lgbm|no_engineered": {
+      "name": "lgbm",
+      "engineered": false
+    },
+    "lgbm|no_groupB": {
+      "name": "lgbm",
+      "exclude": [
+        "CVDINFR4",
+        "CVDCRHD4",
+        "CVDSTRK3",
+        "ASTHMA3",
+        "CHCCOPD3",
+        "ADDEPEV3",
+        "CHCKDNY2",
+        "HAVARTH4"
+      ]
+    },
+    "lgbm|no_engineered_no_groupB": {
+      "name": "lgbm",
+      "engineered": false,
+      "exclude": [
+        "CVDINFR4",
+        "CVDCRHD4",
+        "CVDSTRK3",
+        "ASTHMA3",
+        "CHCCOPD3",
+        "ADDEPEV3",
+        "CHCKDNY2",
+        "HAVARTH4"
+      ]
+    }
+  },
+  "results": {
+    "lr|base": {
+      "cv": {
+        "pr_auc": {
+          "mean": 0.3916,
+          "sd": 0.0023,
+          "folds": [
+            0.389,
+            0.3907,
+            0.3902,
+            0.3935,
+            0.3946
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.8024,
+          "sd": 0.0015,
+          "folds": [
+            0.8029,
+            0.8009,
+            0.8046,
+            0.801,
+            0.8024
+          ]
+        },
+        "log_loss": {
+          "mean": 0.3386,
+          "sd": 0.0005,
+          "folds": [
+            0.3386,
+            0.3393,
+            0.338,
+            0.3391,
+            0.3383
+          ]
+        },
+        "brier": {
+          "mean": 0.1049,
+          "sd": 0.0001,
+          "folds": [
+            0.1049,
+            0.105,
+            0.1049,
+            0.1049,
+            0.1047
+          ]
+        }
+      },
+      "train": {
+        "pr_auc": {
+          "mean": 0.3926,
+          "sd": 0.0007,
+          "folds": [
+            0.3935,
+            0.3928,
+            0.393,
+            0.3923,
+            0.3915
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.803,
+          "sd": 0.0004,
+          "folds": [
+            0.8028,
+            0.8033,
+            0.8025,
+            0.8034,
+            0.8029
+          ]
+        },
+        "log_loss": {
+          "mean": 0.3382,
+          "sd": 0.0001,
+          "folds": [
+            0.3383,
+            0.3381,
+            0.3384,
+            0.3381,
+            0.3383
+          ]
+        },
+        "brier": {
+          "mean": 0.1048,
+          "sd": 0.0,
+          "folds": [
+            0.1047,
+            0.1047,
+            0.1047,
+            0.1048,
+            0.1048
+          ]
+        }
+      },
+      "train_minus_cv": {
+        "pr_auc": 0.001,
+        "roc_auc": 0.0006,
+        "log_loss": -0.0004,
+        "brier": -0.0001
+      },
+      "fit_time_s": 5.7,
+      "wall_time_s": 16.9
+    },
+    "lr|no_engineered": {
+      "cv": {
+        "pr_auc": {
+          "mean": 0.3914,
+          "sd": 0.0023,
+          "folds": [
+            0.3888,
+            0.3902,
+            0.3901,
+            0.3932,
+            0.3944
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.8022,
+          "sd": 0.0016,
+          "folds": [
+            0.8026,
+            0.8007,
+            0.8047,
+            0.8007,
+            0.8023
+          ]
+        },
+        "log_loss": {
+          "mean": 0.3387,
+          "sd": 0.0006,
+          "folds": [
+            0.3387,
+            0.3394,
+            0.3379,
+            0.3392,
+            0.3383
+          ]
+        },
+        "brier": {
+          "mean": 0.1049,
+          "sd": 0.0001,
+          "folds": [
+            0.1049,
+            0.1051,
+            0.1049,
+            0.1049,
+            0.1047
+          ]
+        }
+      },
+      "train": {
+        "pr_auc": {
+          "mean": 0.3923,
+          "sd": 0.0007,
+          "folds": [
+            0.3932,
+            0.3925,
+            0.3925,
+            0.3921,
+            0.3912
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.8028,
+          "sd": 0.0004,
+          "folds": [
+            0.8026,
+            0.8032,
+            0.8023,
+            0.8032,
+            0.8027
+          ]
+        },
+        "log_loss": {
+          "mean": 0.3384,
+          "sd": 0.0002,
+          "folds": [
+            0.3383,
+            0.3382,
+            0.3386,
+            0.3382,
+            0.3384
+          ]
+        },
+        "brier": {
+          "mean": 0.1048,
+          "sd": 0.0,
+          "folds": [
+            0.1048,
+            0.1047,
+            0.1048,
+            0.1048,
+            0.1048
+          ]
+        }
+      },
+      "train_minus_cv": {
+        "pr_auc": 0.0009,
+        "roc_auc": 0.0006,
+        "log_loss": -0.0003,
+        "brier": -0.0001
+      },
+      "fit_time_s": 5.3,
+      "wall_time_s": 15.1
+    },
+    "lr|no_groupB": {
+      "cv": {
+        "pr_auc": {
+          "mean": 0.3703,
+          "sd": 0.0017,
+          "folds": [
+            0.3717,
+            0.3678,
+            0.3696,
+            0.3717,
+            0.3709
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.7959,
+          "sd": 0.0014,
+          "folds": [
+            0.7966,
+            0.7944,
+            0.7979,
+            0.7949,
+            0.7958
+          ]
+        },
+        "log_loss": {
+          "mean": 0.3425,
+          "sd": 0.0006,
+          "folds": [
+            0.342,
+            0.3433,
+            0.3417,
+            0.3429,
+            0.3424
+          ]
+        },
+        "brier": {
+          "mean": 0.1063,
+          "sd": 0.0002,
+          "folds": [
+            0.1061,
+            0.1066,
+            0.1063,
+            0.1064,
+            0.1063
+          ]
+        }
+      },
+      "train": {
+        "pr_auc": {
+          "mean": 0.3711,
+          "sd": 0.0004,
+          "folds": [
+            0.3709,
+            0.3717,
+            0.3713,
+            0.371,
+            0.3708
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.7965,
+          "sd": 0.0003,
+          "folds": [
+            0.7962,
+            0.7969,
+            0.7961,
+            0.7968,
+            0.7965
+          ]
+        },
+        "log_loss": {
+          "mean": 0.3421,
+          "sd": 0.0002,
+          "folds": [
+            0.3423,
+            0.3419,
+            0.3424,
+            0.342,
+            0.3421
+          ]
+        },
+        "brier": {
+          "mean": 0.1062,
+          "sd": 0.0,
+          "folds": [
+            0.1063,
+            0.1062,
+            0.1062,
+            0.1062,
+            0.1062
+          ]
+        }
+      },
+      "train_minus_cv": {
+        "pr_auc": 0.0008,
+        "roc_auc": 0.0006,
+        "log_loss": -0.0004,
+        "brier": -0.0001
+      },
+      "fit_time_s": 4.8,
+      "wall_time_s": 14.0
+    },
+    "lr|no_engineered_no_groupB": {
+      "cv": {
+        "pr_auc": {
+          "mean": 0.37,
+          "sd": 0.0017,
+          "folds": [
+            0.3715,
+            0.3673,
+            0.3694,
+            0.3712,
+            0.3707
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.7958,
+          "sd": 0.0014,
+          "folds": [
+            0.7964,
+            0.7942,
+            0.7978,
+            0.7947,
+            0.7957
+          ]
+        },
+        "log_loss": {
+          "mean": 0.3426,
+          "sd": 0.0007,
+          "folds": [
+            0.3422,
+            0.3434,
+            0.3417,
+            0.3431,
+            0.3425
+          ]
+        },
+        "brier": {
+          "mean": 0.1064,
+          "sd": 0.0002,
+          "folds": [
+            0.1062,
+            0.1066,
+            0.1063,
+            0.1064,
+            0.1063
+          ]
+        }
+      },
+      "train": {
+        "pr_auc": {
+          "mean": 0.3708,
+          "sd": 0.0004,
+          "folds": [
+            0.3705,
+            0.3715,
+            0.3709,
+            0.3707,
+            0.3704
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.7963,
+          "sd": 0.0004,
+          "folds": [
+            0.796,
+            0.7967,
+            0.7959,
+            0.7966,
+            0.7963
+          ]
+        },
+        "log_loss": {
+          "mean": 0.3423,
+          "sd": 0.0002,
+          "folds": [
+            0.3424,
+            0.3421,
+            0.3425,
+            0.3421,
+            0.3423
+          ]
+        },
+        "brier": {
+          "mean": 0.1063,
+          "sd": 0.0,
+          "folds": [
+            0.1063,
+            0.1062,
+            0.1063,
+            0.1062,
+            0.1063
+          ]
+        }
+      },
+      "train_minus_cv": {
+        "pr_auc": 0.0008,
+        "roc_auc": 0.0005,
+        "log_loss": -0.0003,
+        "brier": -0.0001
+      },
+      "fit_time_s": 4.8,
+      "wall_time_s": 13.9
+    },
+    "lgbm|base": {
+      "cv": {
+        "pr_auc": {
+          "mean": 0.4177,
+          "sd": 0.0023,
+          "folds": [
+            0.4192,
+            0.4153,
+            0.4159,
+            0.417,
+            0.4209
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.8131,
+          "sd": 0.0016,
+          "folds": [
+            0.815,
+            0.8111,
+            0.8144,
+            0.8121,
+            0.8128
+          ]
+        },
+        "log_loss": {
+          "mean": 0.3303,
+          "sd": 0.0009,
+          "folds": [
+            0.3293,
+            0.3315,
+            0.3297,
+            0.3309,
+            0.3303
+          ]
+        },
+        "brier": {
+          "mean": 0.1024,
+          "sd": 0.0003,
+          "folds": [
+            0.102,
+            0.1027,
+            0.1024,
+            0.1025,
+            0.1022
+          ]
+        }
+      },
+      "train": {
+        "pr_auc": {
+          "mean": 0.4643,
+          "sd": 0.0008,
+          "folds": [
+            0.464,
+            0.4643,
+            0.4654,
+            0.4647,
+            0.4634
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.8314,
+          "sd": 0.0004,
+          "folds": [
+            0.8309,
+            0.8318,
+            0.8312,
+            0.8318,
+            0.8314
+          ]
+        },
+        "log_loss": {
+          "mean": 0.3181,
+          "sd": 0.0002,
+          "folds": [
+            0.3183,
+            0.3178,
+            0.3182,
+            0.3178,
+            0.3181
+          ]
+        },
+        "brier": {
+          "mean": 0.0985,
+          "sd": 0.0001,
+          "folds": [
+            0.0986,
+            0.0985,
+            0.0985,
+            0.0985,
+            0.0986
+          ]
+        }
+      },
+      "train_minus_cv": {
+        "pr_auc": 0.0466,
+        "roc_auc": 0.0183,
+        "log_loss": -0.0122,
+        "brier": -0.0039
+      },
+      "fit_time_s": 16.4,
+      "wall_time_s": 44.3
+    },
+    "lgbm|no_engineered": {
+      "cv": {
+        "pr_auc": {
+          "mean": 0.4177,
+          "sd": 0.0027,
+          "folds": [
+            0.4194,
+            0.4141,
+            0.4158,
+            0.4184,
+            0.4207
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.813,
+          "sd": 0.0017,
+          "folds": [
+            0.815,
+            0.8111,
+            0.8145,
+            0.8123,
+            0.8123
+          ]
+        },
+        "log_loss": {
+          "mean": 0.3303,
+          "sd": 0.0009,
+          "folds": [
+            0.3293,
+            0.3315,
+            0.3296,
+            0.3307,
+            0.3305
+          ]
+        },
+        "brier": {
+          "mean": 0.1024,
+          "sd": 0.0003,
+          "folds": [
+            0.102,
+            0.1027,
+            0.1024,
+            0.1024,
+            0.1023
+          ]
+        }
+      },
+      "train": {
+        "pr_auc": {
+          "mean": 0.463,
+          "sd": 0.0011,
+          "folds": [
+            0.4636,
+            0.463,
+            0.4645,
+            0.4623,
+            0.4617
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.8312,
+          "sd": 0.0003,
+          "folds": [
+            0.8308,
+            0.8316,
+            0.8309,
+            0.8313,
+            0.8312
+          ]
+        },
+        "log_loss": {
+          "mean": 0.3183,
+          "sd": 0.0002,
+          "folds": [
+            0.3184,
+            0.318,
+            0.3184,
+            0.3182,
+            0.3184
+          ]
+        },
+        "brier": {
+          "mean": 0.0986,
+          "sd": 0.0001,
+          "folds": [
+            0.0987,
+            0.0986,
+            0.0986,
+            0.0986,
+            0.0987
+          ]
+        }
+      },
+      "train_minus_cv": {
+        "pr_auc": 0.0453,
+        "roc_auc": 0.0182,
+        "log_loss": -0.012,
+        "brier": -0.0038
+      },
+      "fit_time_s": 15.5,
+      "wall_time_s": 44.2
+    },
+    "lgbm|no_groupB": {
+      "cv": {
+        "pr_auc": {
+          "mean": 0.3934,
+          "sd": 0.0028,
+          "folds": [
+            0.3973,
+            0.3897,
+            0.3925,
+            0.3932,
+            0.3943
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.8066,
+          "sd": 0.0016,
+          "folds": [
+            0.8086,
+            0.8047,
+            0.8079,
+            0.8058,
+            0.806
+          ]
+        },
+        "log_loss": {
+          "mean": 0.3347,
+          "sd": 0.0009,
+          "folds": [
+            0.3336,
+            0.3358,
+            0.334,
+            0.3351,
+            0.335
+          ]
+        },
+        "brier": {
+          "mean": 0.104,
+          "sd": 0.0003,
+          "folds": [
+            0.1036,
+            0.1043,
+            0.104,
+            0.1041,
+            0.1041
+          ]
+        }
+      },
+      "train": {
+        "pr_auc": {
+          "mean": 0.4378,
+          "sd": 0.0011,
+          "folds": [
+            0.437,
+            0.4392,
+            0.4387,
+            0.4372,
+            0.4369
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.8253,
+          "sd": 0.0004,
+          "folds": [
+            0.8248,
+            0.8254,
+            0.8248,
+            0.8255,
+            0.8257
+          ]
+        },
+        "log_loss": {
+          "mean": 0.323,
+          "sd": 0.0002,
+          "folds": [
+            0.3232,
+            0.3228,
+            0.3233,
+            0.3228,
+            0.3228
+          ]
+        },
+        "brier": {
+          "mean": 0.1005,
+          "sd": 0.0001,
+          "folds": [
+            0.1006,
+            0.1004,
+            0.1005,
+            0.1005,
+            0.1005
+          ]
+        }
+      },
+      "train_minus_cv": {
+        "pr_auc": 0.0444,
+        "roc_auc": 0.0187,
+        "log_loss": -0.0117,
+        "brier": -0.0035
+      },
+      "fit_time_s": 15.2,
+      "wall_time_s": 43.5
+    },
+    "lgbm|no_engineered_no_groupB": {
+      "cv": {
+        "pr_auc": {
+          "mean": 0.3938,
+          "sd": 0.0028,
+          "folds": [
+            0.3977,
+            0.3899,
+            0.394,
+            0.3934,
+            0.394
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.8067,
+          "sd": 0.0016,
+          "folds": [
+            0.8088,
+            0.8048,
+            0.808,
+            0.8062,
+            0.8058
+          ]
+        },
+        "log_loss": {
+          "mean": 0.3346,
+          "sd": 0.0009,
+          "folds": [
+            0.3335,
+            0.3357,
+            0.3339,
+            0.3349,
+            0.3351
+          ]
+        },
+        "brier": {
+          "mean": 0.104,
+          "sd": 0.0003,
+          "folds": [
+            0.1036,
+            0.1043,
+            0.1039,
+            0.104,
+            0.1041
+          ]
+        }
+      },
+      "train": {
+        "pr_auc": {
+          "mean": 0.4365,
+          "sd": 0.0008,
+          "folds": [
+            0.4358,
+            0.4374,
+            0.4372,
+            0.4359,
+            0.4363
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.8248,
+          "sd": 0.0004,
+          "folds": [
+            0.8244,
+            0.8253,
+            0.8245,
+            0.8249,
+            0.825
+          ]
+        },
+        "log_loss": {
+          "mean": 0.3233,
+          "sd": 0.0002,
+          "folds": [
+            0.3235,
+            0.323,
+            0.3235,
+            0.3232,
+            0.3232
+          ]
+        },
+        "brier": {
+          "mean": 0.1006,
+          "sd": 0.0001,
+          "folds": [
+            0.1007,
+            0.1005,
+            0.1006,
+            0.1006,
+            0.1006
+          ]
+        }
+      },
+      "train_minus_cv": {
+        "pr_auc": 0.0427,
+        "roc_auc": 0.0181,
+        "log_loss": -0.0113,
+        "brier": -0.0034
+      },
+      "fit_time_s": 14.9,
+      "wall_time_s": 43.1
+    }
+  },
+  "paired_vs_base": {
+    "lr": {
+      "pr_auc": {
+        "lr|no_engineered": {
+          "mean": -0.0003,
+          "sd": 0.0002,
+          "n_folds_a_better": 0,
+          "corrected_t": -2.556,
+          "p_two_sided": 0.0629
+        },
+        "lr|no_groupB": {
+          "mean": -0.0213,
+          "sd": 0.0025,
+          "n_folds_a_better": 0,
+          "corrected_t": -12.664,
+          "p_two_sided": 0.0002
+        },
+        "lr|no_engineered_no_groupB": {
+          "mean": -0.0216,
+          "sd": 0.0026,
+          "n_folds_a_better": 0,
+          "corrected_t": -12.506,
+          "p_two_sided": 0.0002
+        }
+      },
+      "roc_auc": {
+        "lr|no_engineered": {
+          "mean": -0.0002,
+          "sd": 0.0002,
+          "n_folds_a_better": 1,
+          "corrected_t": -1.425,
+          "p_two_sided": 0.2272
+        },
+        "lr|no_groupB": {
+          "mean": -0.0064,
+          "sd": 0.0002,
+          "n_folds_a_better": 0,
+          "corrected_t": -39.863,
+          "p_two_sided": 0.0
+        },
+        "lr|no_engineered_no_groupB": {
+          "mean": -0.0066,
+          "sd": 0.0002,
+          "n_folds_a_better": 0,
+          "corrected_t": -49.193,
+          "p_two_sided": 0.0
+        }
+      },
+      "brier": {
+        "lr|no_engineered": {
+          "mean": -0.0,
+          "sd": 0.0,
+          "n_folds_a_better": 0,
+          "corrected_t": -0.667,
+          "p_two_sided": 0.5415
+        },
+        "lr|no_groupB": {
+          "mean": -0.0015,
+          "sd": 0.0002,
+          "n_folds_a_better": 0,
+          "corrected_t": -13.007,
+          "p_two_sided": 0.0002
+        },
+        "lr|no_engineered_no_groupB": {
+          "mean": -0.0015,
+          "sd": 0.0001,
+          "n_folds_a_better": 0,
+          "corrected_t": -16.921,
+          "p_two_sided": 0.0001
+        }
+      }
+    },
+    "lgbm": {
+      "pr_auc": {
+        "lgbm|no_engineered": {
+          "mean": 0.0,
+          "sd": 0.0009,
+          "n_folds_a_better": 2,
+          "corrected_t": 0.032,
+          "p_two_sided": 0.9761
+        },
+        "lgbm|no_groupB": {
+          "mean": -0.0243,
+          "sd": 0.0019,
+          "n_folds_a_better": 0,
+          "corrected_t": -19.476,
+          "p_two_sided": 0.0
+        },
+        "lgbm|no_engineered_no_groupB": {
+          "mean": -0.0239,
+          "sd": 0.0023,
+          "n_folds_a_better": 0,
+          "corrected_t": -15.489,
+          "p_two_sided": 0.0001
+        }
+      },
+      "roc_auc": {
+        "lgbm|no_engineered": {
+          "mean": -0.0,
+          "sd": 0.0003,
+          "n_folds_a_better": 2,
+          "corrected_t": -0.221,
+          "p_two_sided": 0.8361
+        },
+        "lgbm|no_groupB": {
+          "mean": -0.0065,
+          "sd": 0.0002,
+          "n_folds_a_better": 0,
+          "corrected_t": -50.219,
+          "p_two_sided": 0.0
+        },
+        "lgbm|no_engineered_no_groupB": {
+          "mean": -0.0064,
+          "sd": 0.0004,
+          "n_folds_a_better": 0,
+          "corrected_t": -23.483,
+          "p_two_sided": 0.0
+        }
+      },
+      "brier": {
+        "lgbm|no_engineered": {
+          "mean": -0.0,
+          "sd": 0.0001,
+          "n_folds_a_better": 1,
+          "corrected_t": -0.0,
+          "p_two_sided": 1.0
+        },
+        "lgbm|no_groupB": {
+          "mean": -0.0017,
+          "sd": 0.0001,
+          "n_folds_a_better": 0,
+          "corrected_t": -18.444,
+          "p_two_sided": 0.0001
+        },
+        "lgbm|no_engineered_no_groupB": {
+          "mean": -0.0016,
+          "sd": 0.0002,
+          "n_folds_a_better": 0,
+          "corrected_t": -14.697,
+          "p_two_sided": 0.0001
+        }
+      }
+    }
+  }
+}
