@@ -22,7 +22,7 @@ from diabetes_risk.modeling.zoo import MODEL_NAMES, make_experiment_pipeline
 SCORING = {"pr_auc": "average_precision", "roc_auc": "roc_auc",
            "log_loss": "neg_log_loss", "brier": "neg_brier_score"}
 LOSSES = ("log_loss", "brier")  # sklearn returns these negated; stored positive (lower = better)
-PACKAGES = ("scikit-learn", "lightgbm", "xgboost", "imbalanced-learn", "pandas", "numpy")
+PACKAGES = ("scikit-learn", "lightgbm", "xgboost", "imbalanced-learn", "optuna", "pandas", "numpy", "scipy")
 
 
 # --- data and folds ---------------------------------------------------------
@@ -38,10 +38,13 @@ def load_train(cfg: dict | None = None, sample_size: int | None = None) -> tuple
     return df[use], df["target"].astype("int8")
 
 
-def make_folds(y: pd.Series, cfg: dict | None = None) -> tuple[list[tuple[np.ndarray, np.ndarray]], str]:
+def make_folds(
+    y: pd.Series, cfg: dict | None = None, n_splits: int | None = None
+) -> tuple[list[tuple[np.ndarray, np.ndarray]], str]:
     """Materialised StratifiedKFold indices (identical for every model) + a fingerprint to prove it."""
     cfg = cfg or load_config()
-    cv = StratifiedKFold(n_splits=cfg["model_selection"]["n_splits"], shuffle=True, random_state=cfg["seed"])
+    k = n_splits or cfg["model_selection"]["n_splits"]
+    cv = StratifiedKFold(n_splits=k, shuffle=True, random_state=cfg["seed"])
     folds = list(cv.split(np.zeros(len(y)), y))
     h = hashlib.sha256()
     for _, te in folds:

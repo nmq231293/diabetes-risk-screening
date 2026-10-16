@@ -12,6 +12,8 @@ paths:  # relative to the data root
   cleaning_funnel: ../reports/metrics/cleaning_funnel_train.json
   lr_sanity: ../reports/metrics/lr_sanity_train_cv.json
   metrics_dir: ../reports/metrics
+  oof_dir: interim/oof          # OOF predictions (train rows only), not committed
+  optuna_dir: interim/optuna    # Optuna SQLite studies (persistent copy on Drive)
 expected_rows: 457670
 id_columns: [_STATE, SEQNO]  # SEQNO alone repeats across states
 required_columns: [SEQNO, _PSU, _LLCPWT, DIABETE4, _BMI5, _AGEG5YR, SEXVAR, _INCOMG1, PHYSHLTH]
@@ -53,6 +55,31 @@ model_selection:  # Day 3, TRAIN only
   n_jobs: 2                    # threads per model (inside each fold)
   cv_n_jobs: 1                 # folds run in parallel processes; 1 = sequential (local, caps RAM)
   learning_curve_sizes: [0.05, 0.1, 0.2, 0.4, 0.7, 1.0]  # fractions of each training fold
+tuning:  # Day 4a, TRAIN only; every value fixed before any tuning result was seen
+  base_models: [lgbm, xgb, hgb]  # Day 3: practically equivalent in round 2, all tuned
+  optional_models: [rf]          # tuned only if within noise of the round-2 best (below)
+  noise_alpha: 0.05              # within noise: paired corrected t-test p >= alpha ...
+  noise_margin: 0.005            # ... or mean CV PR-AUC gap to the best <= margin
+  expected_fold_fingerprint: c243ad76620ee145  # Day 3 full-train folds; step 2 must reuse them
+  sample_size: 150000            # stratified subsample of train for the search
+  n_splits: 3                    # CV folds inside each Optuna trial
+  n_trials: 40                   # same budget per model; trial 0 = Day 3 default config
+  n_startup_trials: 10           # random trials before TPE starts modelling
+  fold_n_jobs: 3                 # folds in parallel (processes) inside a trial
+  threads_per_model: 2           # threads per fit (8 cores: 3 x 2)
+  engineered: false              # Day 3 decision (BMI is still built)
+  one_se: corrected              # SE of the best CV mean: corrected (Nadeau-Bengio) or naive
+calibration:
+  method: isotonic
+  reliability_bins: 15           # quantile bins for the reliability curve
+thresholds:
+  screening_sensitivity: 0.80    # largest threshold with OOF sensitivity >= this
+  balanced: youden               # max(sensitivity + specificity - 1)
+risk_bands:  # calibrated probability, [min_prob, max_prob), 1.0 in the last band; set before any OOF result
+  - {name: low, min_prob: 0.0, max_prob: 0.05}
+  - {name: moderate, min_prob: 0.05, max_prob: 0.15}
+  - {name: high, min_prob: 0.15, max_prob: 0.30}
+  - {name: very_high, min_prob: 0.30, max_prob: 1.0}
 lr_sanity:
   auc_leak_threshold: 0.90     # CV ROC-AUC above this -> suspect leakage
   univariate_auc_flag: 0.80    # single feature (or its missingness) above this -> inspect

@@ -1,4 +1,4 @@
-"""Day 3 model zoo: fixed, untuned hyperparameters (tuning is Day 4)."""
+"""Model zoo: Day 3 fixed defaults; Day 4 tuned configs are passed as `params` overrides."""
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -72,8 +72,12 @@ def make_experiment_pipeline(
     exclude: Sequence[str] = (),
     n_jobs: int | None = None,
     pos_weight: float = 1.0,
+    params: dict | None = None,
 ):
-    """Full pipeline (raw codes -> model) for one zoo model and one experiment setting."""
+    """Full pipeline (raw codes -> model) for one zoo model and one experiment setting.
+
+    params: estimator hyperparameters that override the Day 3 defaults (tuned configs, Day 4).
+    """
     cfg = cfg or load_config()
     if imbalance not in IMBALANCE_MODES:
         raise ValueError(f"imbalance must be one of {IMBALANCE_MODES}")
@@ -82,6 +86,8 @@ def make_experiment_pipeline(
     seed = cfg["seed"]
     n_jobs = n_jobs if n_jobs is not None else cfg["model_selection"]["n_jobs"]
     est = make_estimator(name, seed, n_jobs, class_weight=imbalance == "class_weight", pos_weight=pos_weight)
+    if params:
+        est.set_params(**params)
     sampler = None
     if imbalance == "smote":
         from imblearn.over_sampling import SMOTE
