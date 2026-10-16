@@ -1,0 +1,255 @@
+{
+  "created_at_utc": "2026-10-16T15:14:42+00:00",
+  "split": "train",
+  "experiment": "thresholds_oof",
+  "n_rows": 362592,
+  "calibration": "none",
+  "rules": {
+    "screening": "largest threshold with OOF sensitivity >= 0.8",
+    "high_specificity": "smallest threshold with OOF specificity >= 0.9",
+    "flag": "p >= threshold"
+  },
+  "thresholds": {
+    "screening": 0.13668422400951385,
+    "high_specificity": 0.3045978546142578
+  },
+  "at_threshold": {
+    "screening": {
+      "threshold": 0.13668422400951385,
+      "sensitivity": 0.8,
+      "specificity": 0.6743,
+      "ppv": 0.2944,
+      "npv": 0.952,
+      "flagged_rate": 0.3946,
+      "tp": 42118,
+      "fp": 100962,
+      "fn": 10529,
+      "tn": 208983
+    },
+    "high_specificity": {
+      "threshold": 0.3045978546142578,
+      "sensitivity": 0.4389,
+      "specificity": 0.9,
+      "ppv": 0.4271,
+      "npv": 0.9042,
+      "flagged_rate": 0.1492,
+      "tp": 23108,
+      "fp": 30994,
+      "fn": 29539,
+      "tn": 278951
+    },
+    "youden": {
+      "threshold": 0.13879650831222534,
+      "sensitivity": 0.7958,
+      "specificity": 0.6789,
+      "ppv": 0.2962,
+      "npv": 0.9514,
+      "flagged_rate": 0.39,
+      "tp": 41898,
+      "fp": 99530,
+      "fn": 10749,
+      "tn": 210415
+    },
+    "f1_max": {
+      "threshold": 0.22190241515636444,
+      "sensitivity": 0.6157,
+      "specificity": 0.8171,
+      "ppv": 0.3638,
+      "npv": 0.926,
+      "flagged_rate": 0.2458,
+      "tp": 32414,
+      "fp": 56693,
+      "fn": 20233,
+      "tn": 253252
+    },
+    "prevalence": {
+      "threshold": 0.14519625364045538,
+      "sensitivity": 0.7815,
+      "specificity": 0.6922,
+      "ppv": 0.3013,
+      "npv": 0.9491,
+      "flagged_rate": 0.3766,
+      "tp": 41143,
+      "fp": 95414,
+      "fn": 11504,
+      "tn": 214531
+    }
+  },
+  "per_fold": {
+    "screening": {
+      "sensitivity": {
+        "mean": 0.8,
+        "sd": 0.004,
+        "folds": [
+          0.8047,
+          0.7964,
+          0.803,
+          0.8004,
+          0.7956
+        ]
+      },
+      "specificity": {
+        "mean": 0.6743,
+        "sd": 0.002,
+        "folds": [
+          0.6739,
+          0.6763,
+          0.6737,
+          0.6715,
+          0.676
+        ]
+      },
+      "ppv": {
+        "mean": 0.2944,
+        "sd": 0.001,
+        "folds": [
+          0.2953,
+          0.2947,
+          0.2948,
+          0.2927,
+          0.2943
+        ]
+      },
+      "flagged_rate": {
+        "mean": 0.3946,
+        "sd": 0.0021,
+        "folds": [
+          0.3956,
+          0.3924,
+          0.3955,
+          0.397,
+          0.3925
+        ]
+      }
+    },
+    "high_specificity": {
+      "sensitivity": {
+        "mean": 0.4389,
+        "sd": 0.0046,
+        "folds": [
+          0.4428,
+          0.4368,
+          0.4323,
+          0.439,
+          0.4437
+        ]
+      },
+      "specificity": {
+        "mean": 0.9,
+        "sd": 0.001,
+        "folds": [
+          0.9011,
+          0.901,
+          0.8998,
+          0.8993,
+          0.8988
+        ]
+      },
+      "ppv": {
+        "mean": 0.4271,
+        "sd": 0.0034,
+        "folds": [
+          0.4321,
+          0.4283,
+          0.4229,
+          0.4255,
+          0.4267
+        ]
+      },
+      "flagged_rate": {
+        "mean": 0.1492,
+        "sd": 0.0012,
+        "folds": [
+          0.1488,
+          0.1481,
+          0.1484,
+          0.1498,
+          0.151
+        ]
+      }
+    }
+  },
+  "risk_bands": [
+    {
+      "name": "low",
+      "min_prob": 0.0,
+      "max_prob": 0.05
+    },
+    {
+      "name": "moderate",
+      "min_prob": 0.05,
+      "max_prob": 0.13668422400951385
+    },
+    {
+      "name": "high",
+      "min_prob": 0.13668422400951385,
+      "max_prob": 0.3
+    },
+    {
+      "name": "very_high",
+      "min_prob": 0.3,
+      "max_prob": 1.0
+    }
+  ],
+  "band_table": {
+    "final": [
+      {
+        "name": "low",
+        "min_prob": 0.0,
+        "max_prob": 0.05,
+        "n": 128223,
+        "share_of_rows": 0.3536,
+        "positives": 2407,
+        "share_of_positives": 0.0457,
+        "observed_rate": 0.0188,
+        "ci_low": 0.018,
+        "ci_high": 0.0195,
+        "mean_pred": 0.0215
+      },
+      {
+        "name": "moderate",
+        "min_prob": 0.05,
+        "max_prob": 0.13668422400951385,
+        "n": 91289,
+        "share_of_rows": 0.2518,
+        "positives": 8122,
+        "share_of_positives": 0.1543,
+        "observed_rate": 0.089,
+        "ci_low": 0.0871,
+        "ci_high": 0.0908,
+        "mean_pred": 0.0891
+      },
+      {
+        "name": "high",
+        "min_prob": 0.13668422400951385,
+        "max_prob": 0.3,
+        "n": 87394,
+        "share_of_rows": 0.241,
+        "positives": 18511,
+        "share_of_positives": 0.3516,
+        "observed_rate": 0.2118,
+        "ci_low": 0.2091,
+        "ci_high": 0.2145,
+        "mean_pred": 0.2077
+      },
+      {
+        "name": "very_high",
+        "min_prob": 0.3,
+        "max_prob": 1.0,
+        "n": 55686,
+        "share_of_rows": 0.1536,
+        "positives": 23607,
+        "share_of_positives": 0.4484,
+        "observed_rate": 0.4239,
+        "ci_low": 0.4198,
+        "ci_high": 0.428,
+        "mean_pred": 0.4238
+      }
+    ]
+  },
+  "band_warnings": [],
+  "threshold_band": {
+    "screening": "high",
+    "high_specificity": "very_high"
+  }
+}

@@ -222,7 +222,7 @@ class RiskBandOut(BaseModel):
 
 
 class PredictionResponse(BaseModel):
-    """Calibrated probability plus the band and thresholds taken from metadata.json."""
+    """Predicted probability plus the band and thresholds taken from metadata.json."""
 
     probability: float
     risk_band: RiskBandOut

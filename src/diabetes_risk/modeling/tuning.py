@@ -97,7 +97,7 @@ def total_leaves(model) -> int | None:
     try:
         if kind == "LGBMClassifier":
             return int(sum(t["num_leaves"] for t in model.booster_.dump_model()["tree_info"]))
-        if kind == "XGBClassifier":
+        if kind.endswith("XGBClassifier"):
             return int(sum(d.count("leaf=") for d in model.get_booster().get_dump()))
         if kind == "HistGradientBoostingClassifier":
             return int(sum(p.get_n_leaf_nodes() for it in model._predictors for p in it))  # private, stable since 0.21
@@ -381,8 +381,12 @@ def estimator_params(name: str, params: dict, cfg: dict | None = None) -> dict:
     """Full JSON-safe estimator parameters (defaults + overrides) for the frozen config."""
     cfg = cfg or load_config()
     est = make_estimator(name, cfg["seed"], 1).set_params(**params)
-    return {k: v for k, v in est.get_params().items()
-            if isinstance(v, (int, float, str, bool, type(None))) and k != "n_jobs"}
+    out = {}
+    for k, v in est.get_params().items():
+        if k == "n_jobs" or not isinstance(v, (int, float, str, bool, type(None))):
+            continue
+        out[k] = str(v) if isinstance(v, float) and not np.isfinite(v) else v  # e.g. XGBoost missing=nan
+    return out
 
 
 def boundary_hits(summary: dict, tol: float = 0.02) -> dict[str, float]:

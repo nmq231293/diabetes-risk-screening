@@ -53,9 +53,9 @@ def make_estimator(
             class_weight=cw, n_jobs=n_jobs, random_state=seed, verbose=-1,
         )
     if name == "xgb":
-        from xgboost import XGBClassifier
+        from diabetes_risk.modeling.portable import PortableXGBClassifier
 
-        return XGBClassifier(
+        return PortableXGBClassifier(
             n_estimators=400, learning_rate=0.05, max_depth=6, min_child_weight=5,
             subsample=0.8, colsample_bytree=0.8, reg_lambda=1.0, tree_method="hist",
             scale_pos_weight=pos_weight if class_weight else 1.0,

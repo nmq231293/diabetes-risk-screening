@@ -51,21 +51,44 @@ def per_fold(y: np.ndarray, p: np.ndarray, t: float, folds: list) -> dict:
     return out
 
 
-def choose_thresholds(y: np.ndarray, p_cal: np.ndarray, folds: list, cfg: dict) -> dict:
-    """Screening (target sensitivity) and balanced (Youden) thresholds on calibrated OOF, with fold spread."""
+def threshold_for_specificity(y: np.ndarray, p: np.ndarray, target: float) -> float:
+    """Smallest threshold whose specificity is >= target (flag = p >= t, so t sits just above a negative)."""
+    p = np.asarray(p, dtype=float)
+    neg = np.sort(p[np.asarray(y) == 0])
+    k = math.ceil(target * len(neg))  # negatives that must stay below t
+    above = p[p > neg[k - 1]]
+    return float(above.min()) if len(above) else float(np.nextafter(neg[k - 1], np.inf))
+
+
+def choose_thresholds(y: np.ndarray, p: np.ndarray, folds: list, cfg: dict) -> dict:
+    """Screening (target sensitivity) and high-specificity thresholds on OOF probabilities, with fold spread."""
     tc = cfg["thresholds"]
-    if tc["balanced"] != "youden":
-        raise ValueError("only 'youden' is implemented for the balanced threshold")
-    chosen = {"screening": threshold_for_sensitivity(y, p_cal, tc["screening_sensitivity"]),
-              "balanced": youden_threshold(y, p_cal)}
-    ref = {"f1_max": f1_threshold(y, p_cal), "prevalence": float(np.mean(y))}
+    chosen = {"screening": threshold_for_sensitivity(y, p, tc["screening_sensitivity"]),
+              "high_specificity": threshold_for_specificity(y, p, tc["high_specificity"])}
+    if not chosen["screening"] < chosen["high_specificity"]:
+        raise ValueError(f"expected screening < high_specificity, got {chosen}")
+    ref = {"youden": youden_threshold(y, p), "f1_max": f1_threshold(y, p), "prevalence": float(np.mean(y))}
     return {
         "rules": {"screening": f"largest threshold with OOF sensitivity >= {tc['screening_sensitivity']}",
-                  "balanced": "Youden J = max(sensitivity + specificity - 1)", "flag": "p_calibrated >= threshold"},
-        "thresholds": {k: round(v, 6) for k, v in chosen.items()},
-        "at_threshold": {k: confusion_at(y, p_cal, v) for k, v in (chosen | ref).items()},
-        "per_fold": {k: per_fold(y, p_cal, v, folds) for k, v in chosen.items()},
+                  "high_specificity": f"smallest threshold with OOF specificity >= {tc['high_specificity']}",
+                  "flag": "p >= threshold"},
+        "thresholds": chosen,  # exact values: rounding could move a threshold past a score
+        "at_threshold": {k: confusion_at(y, p, v) for k, v in (chosen | ref).items()},
+        "per_fold": {k: per_fold(y, p, v, folds) for k, v in chosen.items()},
     }
+
+
+def resolve_bands(bands: list[dict], thresholds: dict[str, float]) -> list[dict]:
+    """Replace threshold names (e.g. "screening") in band edges with their values; check the result."""
+    out = [{"name": b["name"],
+            "min_prob": float(thresholds.get(b["min_prob"], b["min_prob"])),
+            "max_prob": float(thresholds.get(b["max_prob"], b["max_prob"]))} for b in bands]
+    for prev, nxt in zip(out, out[1:]):
+        if prev["max_prob"] != nxt["min_prob"] or prev["min_prob"] >= prev["max_prob"]:
+            raise ValueError(f"bands not contiguous/increasing after resolving: {out}")
+    if out[0]["min_prob"] != 0.0 or out[-1]["max_prob"] != 1.0 or out[-1]["min_prob"] >= 1.0:
+        raise ValueError("bands must cover [0, 1]")
+    return out
 
 
 def risk_band_table(y: np.ndarray, p_cal: np.ndarray, bands: list[dict]) -> list[dict]:

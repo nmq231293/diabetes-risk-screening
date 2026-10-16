@@ -69,17 +69,29 @@ tuning:  # Day 4a, TRAIN only; every value fixed before any tuning result was se
   threads_per_model: 2           # threads per fit (8 cores: 3 x 2)
   engineered: false              # Day 3 decision (BMI is still built)
   one_se: corrected              # SE of the best CV mean: corrected (Nadeau-Bengio) or naive
-calibration:
-  method: isotonic
+calibration:  # decided 2026-10-16 on OOF (decision log): raw probabilities, no post-hoc calibrator
+  method: none                   # none | isotonic | sigmoid (fitted on OOF if not none)
+  compare: [isotonic, sigmoid]   # reported for the record (cross-fitted on OOF)
   reliability_bins: 15           # quantile bins for the reliability curve
-thresholds:
-  screening_sensitivity: 0.80    # largest threshold with OOF sensitivity >= this
-  balanced: youden               # max(sensitivity + specificity - 1)
-risk_bands:  # calibrated probability, [min_prob, max_prob), 1.0 in the last band; set before any OOF result
+thresholds:  # chosen on OOF probabilities (train only); flag = p >= threshold
+  screening_sensitivity: 0.80    # screening: largest threshold with sensitivity >= this
+  high_specificity: 0.90         # high_specificity: smallest threshold with specificity >= this
+risk_bands:  # [min_prob, max_prob), 1.0 in the last band; "screening" = the screening threshold
   - {name: low, min_prob: 0.0, max_prob: 0.05}
-  - {name: moderate, min_prob: 0.05, max_prob: 0.15}
-  - {name: high, min_prob: 0.15, max_prob: 0.30}
+  - {name: moderate, min_prob: 0.05, max_prob: screening}
+  - {name: high, min_prob: screening, max_prob: 0.30}
   - {name: very_high, min_prob: 0.30, max_prob: 1.0}
+evaluation:  # Day 4b, the one-time test evaluation
+  n_boot: 500                    # bootstrap resamples (percentile 95% CI), same resamples for every model
+  subgroup_boot: 200
+  permutation_rows: 30000        # stratified test subsample for permutation importance
+  permutation_repeats: 5
+  shap_rows: 5000
+  subgroups:  # evaluation only (D7): never model inputs
+    sex: {column: SEXVAR, labels: {1: Male, 2: Female}}
+    age: {column: _AGE80, bins: [18, 35, 50, 65, 81], labels: [18-34, 35-49, 50-64, 65+]}
+    race_ethnicity: {column: _RACEGR3, labels: {1: White NH, 2: Black NH, 3: Other race NH, 4: Multiracial NH, 5: Hispanic}}
+    income: {column: _INCOMG1, labels: {1: "<15k", 2: 15-25k, 3: 25-35k, 4: 35-50k, 5: 50-100k, 6: 100-200k, 7: ">=200k"}}
 lr_sanity:
   auc_leak_threshold: 0.90     # CV ROC-AUC above this -> suspect leakage
   univariate_auc_flag: 0.80    # single feature (or its missingness) above this -> inspect

@@ -1,0 +1,71 @@
+{
+  "created_at_utc": "2026-10-16T15:24:56+00:00",
+  "split": "train",
+  "note": "one answer changed per check on real profiles; association, not causation",
+  "checks": [
+    {
+      "check": "age 30 -> 65",
+      "expected": "risk increases",
+      "n_profiles": 2000,
+      "mean_delta": 0.1382,
+      "median_delta": 0.115,
+      "share_increase": 1.0,
+      "passed": true
+    },
+    {
+      "check": "general health excellent -> poor",
+      "expected": "risk increases",
+      "n_profiles": 2000,
+      "mean_delta": 0.1541,
+      "median_delta": 0.148,
+      "share_increase": 1.0,
+      "passed": true
+    },
+    {
+      "check": "BMI 22 -> 40 (height 170 cm)",
+      "expected": "risk increases",
+      "n_profiles": 2000,
+      "mean_delta": 0.1227,
+      "median_delta": 0.1127,
+      "share_increase": 1.0,
+      "passed": true
+    },
+    {
+      "check": "kidney disease no -> yes",
+      "expected": "risk increases",
+      "n_profiles": 2000,
+      "mean_delta": 0.0857,
+      "median_delta": 0.0802,
+      "share_increase": 1.0,
+      "passed": true
+    },
+    {
+      "check": "heart attack no -> yes",
+      "expected": "risk increases",
+      "n_profiles": 2000,
+      "mean_delta": 0.0359,
+      "median_delta": 0.0337,
+      "share_increase": 1.0,
+      "passed": true
+    },
+    {
+      "check": "exercise yes -> no",
+      "expected": "risk increases",
+      "n_profiles": 2000,
+      "mean_delta": 0.0216,
+      "median_delta": 0.02,
+      "share_increase": 1.0,
+      "passed": true
+    },
+    {
+      "check": "difficulty walking no -> yes",
+      "expected": "risk increases",
+      "n_profiles": 2000,
+      "mean_delta": 0.0269,
+      "median_delta": 0.0241,
+      "share_increase": 1.0,
+      "passed": true
+    }
+  ],
+  "all_passed": true
+}

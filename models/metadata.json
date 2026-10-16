@@ -1,0 +1,132 @@
+{
+  "model_name": "xgb_tuned",
+  "version": "1.0.0",
+  "created_at_utc": "2026-10-16T15:15:37+00:00",
+  "features": [
+    "SEXVAR",
+    "GENHLTH",
+    "PHYSHLTH",
+    "MENTHLTH",
+    "EXERANY2",
+    "RMVTETH4",
+    "CVDINFR4",
+    "CVDCRHD4",
+    "CVDSTRK3",
+    "ASTHMA3",
+    "CHCCOPD3",
+    "ADDEPEV3",
+    "CHCKDNY2",
+    "HAVARTH4",
+    "MARITAL",
+    "EDUCA",
+    "RENTHOM1",
+    "EMPLOY1",
+    "INCOME3",
+    "WEIGHT2",
+    "HEIGHT3",
+    "DECIDE",
+    "DIFFWALK",
+    "DIFFDRES",
+    "DIFFALON",
+    "USENOW3",
+    "ECIGNOW3",
+    "ALCDAY4",
+    "AVEDRNK4",
+    "DRNK3GE5",
+    "_AGE80",
+    "_SMOKER3"
+  ],
+  "thresholds": {
+    "screening": 0.13668422400951385,
+    "high_specificity": 0.3045978546142578
+  },
+  "risk_bands": [
+    {
+      "name": "low",
+      "min_prob": 0.0,
+      "max_prob": 0.05
+    },
+    {
+      "name": "moderate",
+      "min_prob": 0.05,
+      "max_prob": 0.13668422400951385
+    },
+    {
+      "name": "high",
+      "min_prob": 0.13668422400951385,
+      "max_prob": 0.3
+    },
+    {
+      "name": "very_high",
+      "min_prob": 0.3,
+      "max_prob": 1.0
+    }
+  ],
+  "calibration": "raw: no post-hoc calibrator (calibration checked on OOF, Day 4a)",
+  "training_data": {
+    "split": "train",
+    "n_rows": 362592,
+    "prevalence": 0.1452,
+    "split_manifest": {
+      "path": "manifests/split_manifest.json",
+      "sha256": "2b3e602996fecd6080ea67f639e7594950d0ba53712f0be4e92e48c58c4ee5d3",
+      "created_at_utc": "2026-10-11T11:26:41+00:00"
+    }
+  },
+  "metrics_file": "reports/metrics/test_evaluation.json",
+  "frozen_config_sha256": "3ec024c67a46cf4938c209db7cc6ce21a228a92f78b52e2382a07638b4d8ed14",
+  "model_sha256": "cc50be4a203a4393e5def2a68e1fadfb06345fad07b09b4d707ed933cbdfdc6a",
+  "model_bytes": 365744,
+  "pipeline": {
+    "engineered": false,
+    "exclude": [],
+    "imbalance": "none"
+  },
+  "tuned_params": {
+    "n_estimators": 489,
+    "learning_rate": 0.023310546533757914,
+    "max_depth": 5,
+    "min_child_weight": 66.72563612915344,
+    "subsample": 0.5862051125195962,
+    "colsample_bytree": 0.4230671120399937,
+    "reg_lambda": 1.4116235294175248,
+    "reg_alpha": 0.004315106697932646
+  },
+  "fit_time_s": 19.6,
+  "apparent_train": {
+    "pr_auc": 0.4287,
+    "roc_auc": 0.8173,
+    "brier": 0.10147
+  },
+  "library_versions": {
+    "python": "3.12.15",
+    "scikit-learn": "1.9.1",
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "scipy": "1.18.1",
+    "joblib": "1.6.0",
+    "lightgbm": "4.7.0",
+    "xgboost": "3.4.1",
+    "imbalanced-learn": "0.14.2"
+  },
+  "pinned_check": "ok",
+  "intended_use": "Technical demo for US adults (BRFSS 2024 population); not a clinical tool.",
+  "reserialized": {
+    "from_sha256": "795f5d711fbca180346584a3a95c5030450a29d3167fc2262fc55b0d04bd62aa",
+    "at_utc": "2026-10-16T15:45:39+00:00",
+    "reason": "portable XGBoost model format (UBJSON) instead of a memory snapshot",
+    "rows_compared": 20000,
+    "predictions_identical": true,
+    "library_versions": {
+      "python": "3.12.15",
+      "scikit-learn": "1.9.1",
+      "numpy": "2.5.3",
+      "pandas": "3.0.6",
+      "scipy": "1.18.1",
+      "joblib": "1.6.0",
+      "lightgbm": "4.7.0",
+      "xgboost": "3.4.1",
+      "imbalanced-learn": "0.14.2"
+    }
+  }
+}

@@ -9,3 +9,16 @@ services:
     volumes:
       - ./models:/app/models:ro  # swap the bundle without rebuilding
     restart: unless-stopped
+
+  # One-off jobs in the pinned environment: `docker compose run --rm trainer` (bundle),
+  # `docker compose run --rm trainer python -m diabetes_risk.evaluation.test_evaluation` (test, once).
+  trainer:
+    build:
+      context: .
+      dockerfile: Dockerfile.train
+    image: diabetes-risk-screening-trainer:dev
+    profiles: ["tools"]  # not started by `docker compose up`
+    volumes:
+      - ./data:/app/data:ro
+      - ./models:/app/models
+      - ./reports:/app/reports

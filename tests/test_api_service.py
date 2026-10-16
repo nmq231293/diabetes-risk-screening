@@ -29,7 +29,7 @@ DUMMY_META = {
     "version": "0.0.0-dummy",
     "created_at_utc": "2026-10-11T00:00:00Z",
     "calibration": "none (dummy)",
-    "thresholds": {"screening": 0.3, "balanced": 0.5},
+    "thresholds": {"screening": 0.3, "high_specificity": 0.5},
     "risk_bands": [
         {"name": "lower", "min_prob": 0.0, "max_prob": 0.3},
         {"name": "elevated", "min_prob": 0.3, "max_prob": 0.5},
@@ -105,8 +105,8 @@ def test_not_ready_without_bundle(tmp_path):
 
 
 @pytest.mark.parametrize("override,reason", [
-    ({"thresholds": {"balanced": 0.5}}, "screening"),
-    ({"thresholds": {"screening": 1.5, "balanced": 0.5}}, "between 0 and 1"),
+    ({"thresholds": {"high_specificity": 0.5}}, "screening"),
+    ({"thresholds": {"screening": 1.5, "high_specificity": 0.5}}, "between 0 and 1"),
     ({"risk_bands": [{"name": "a", "min_prob": 0, "max_prob": 0.4},
                      {"name": "b", "min_prob": 0.5, "max_prob": 1}]}, "gap or overlap"),
     ({"risk_bands": [{"name": "a", "min_prob": 0.1, "max_prob": 1}]}, "start at 0"),

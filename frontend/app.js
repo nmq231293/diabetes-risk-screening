@@ -82,7 +82,7 @@ function showResult(out) {
   const thresholds = el("ul");
   for (const [name, t] of Object.entries(out.thresholds)) {
     const side = out.flagged[name] ? "at or above" : "below";
-    thresholds.append(el("li", `${name} threshold (${pct(t)}): estimate is ${side} it`));
+    thresholds.append(el("li", `${name.replace(/_/g, " ")} threshold (${pct(t)}): estimate is ${side} it`));
   }
   const parts = [
     el("h2", "Result"),

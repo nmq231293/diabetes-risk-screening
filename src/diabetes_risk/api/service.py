@@ -26,7 +26,7 @@ log = logging.getLogger(__name__)
 MODEL_FILE = "champion.joblib"
 METADATA_FILE = "metadata.json"
 REQUIRED_KEYS = ("model_name", "version", "features", "thresholds", "risk_bands")
-REQUIRED_THRESHOLDS = ("screening", "balanced")
+REQUIRED_THRESHOLDS = ("screening", "high_specificity")
 MODEL_LIBS = {"sklearn", "lightgbm", "xgboost", "imblearn", "numpy", "scipy", "joblib"}
 RUNTIME_PACKAGES = ("scikit-learn", "numpy", "pandas", "scipy", "joblib", "lightgbm", "xgboost", "imbalanced-learn")
 # Minimal valid form used for the load-time smoke prediction.
@@ -105,10 +105,12 @@ def runtime_versions() -> dict[str, str]:
     """Installed versions of the packages that matter for unpickling."""
     found = {}
     for pkg in RUNTIME_PACKAGES:
-        try:
-            found[pkg] = importlib_metadata.version(pkg)
-        except importlib_metadata.PackageNotFoundError:
-            pass
+        for dist in (pkg, f"{pkg}-cpu") if pkg == "xgboost" else (pkg,):  # xgboost-cpu wheel in Docker
+            try:
+                found[pkg] = importlib_metadata.version(dist)
+                break
+            except importlib_metadata.PackageNotFoundError:
+                continue
     return found
 
 

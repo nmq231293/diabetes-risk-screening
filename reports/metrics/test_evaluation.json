@@ -1,0 +1,1484 @@
+{
+  "created_at_utc": "2026-10-16T15:19:01+00:00",
+  "split": "test",
+  "n_rows": 90649,
+  "positives": 13162,
+  "prevalence": 0.1452,
+  "model_name": "xgb_tuned",
+  "model_sha256": "795f5d711fbca180346584a3a95c5030450a29d3167fc2262fc55b0d04bd62aa",
+  "frozen_config_sha256": "3ec024c67a46cf4938c209db7cc6ce21a228a92f78b52e2382a07638b4d8ed14",
+  "bootstrap": {
+    "n_boot": 500,
+    "seed": 42,
+    "ci": "percentile 95%, rows resampled with replacement"
+  },
+  "discrimination": {
+    "models": {
+      "champion": {
+        "pr_auc": {
+          "value": 0.4204,
+          "ci95": [
+            0.4116,
+            0.4298
+          ]
+        },
+        "roc_auc": {
+          "value": 0.8135,
+          "ci95": [
+            0.8099,
+            0.817
+          ]
+        },
+        "brier": {
+          "value": 0.1022,
+          "ci95": [
+            0.101,
+            0.1036
+          ]
+        },
+        "log_loss": {
+          "value": 0.3298,
+          "ci95": [
+            0.3266,
+            0.3337
+          ]
+        }
+      },
+      "dummy": {
+        "pr_auc": {
+          "value": 0.1452,
+          "ci95": [
+            0.143,
+            0.1476
+          ]
+        },
+        "roc_auc": {
+          "value": 0.5,
+          "ci95": [
+            0.5,
+            0.5
+          ]
+        },
+        "brier": {
+          "value": 0.1241,
+          "ci95": [
+            0.1226,
+            0.1258
+          ]
+        },
+        "log_loss": {
+          "value": 0.4143,
+          "ci95": [
+            0.4105,
+            0.4186
+          ]
+        }
+      },
+      "lr_age_bmi_sex": {
+        "pr_auc": {
+          "value": 0.292,
+          "ci95": [
+            0.2852,
+            0.2989
+          ]
+        },
+        "roc_auc": {
+          "value": 0.7356,
+          "ci95": [
+            0.7313,
+            0.7399
+          ]
+        },
+        "brier": {
+          "value": 0.114,
+          "ci95": [
+            0.1126,
+            0.1154
+          ]
+        },
+        "log_loss": {
+          "value": 0.3701,
+          "ci95": [
+            0.3667,
+            0.3742
+          ]
+        }
+      },
+      "lr_full": {
+        "pr_auc": {
+          "value": 0.3961,
+          "ci95": [
+            0.3873,
+            0.4048
+          ]
+        },
+        "roc_auc": {
+          "value": 0.8037,
+          "ci95": [
+            0.7999,
+            0.8074
+          ]
+        },
+        "brier": {
+          "value": 0.1045,
+          "ci95": [
+            0.1032,
+            0.1059
+          ]
+        },
+        "log_loss": {
+          "value": 0.3376,
+          "ci95": [
+            0.3342,
+            0.3415
+          ]
+        }
+      }
+    },
+    "paired_vs_champion": {
+      "dummy": {
+        "pr_auc": {
+          "diff": 0.2752,
+          "ci95": [
+            0.2667,
+            0.283
+          ]
+        },
+        "roc_auc": {
+          "diff": 0.3135,
+          "ci95": [
+            0.3099,
+            0.317
+          ]
+        },
+        "brier": {
+          "diff": -0.0219,
+          "ci95": [
+            -0.0227,
+            -0.021
+          ]
+        }
+      },
+      "lr_age_bmi_sex": {
+        "pr_auc": {
+          "diff": 0.1285,
+          "ci95": [
+            0.1212,
+            0.1356
+          ]
+        },
+        "roc_auc": {
+          "diff": 0.078,
+          "ci95": [
+            0.0745,
+            0.0814
+          ]
+        },
+        "brier": {
+          "diff": -0.0117,
+          "ci95": [
+            -0.0123,
+            -0.0111
+          ]
+        }
+      },
+      "lr_full": {
+        "pr_auc": {
+          "diff": 0.0244,
+          "ci95": [
+            0.0205,
+            0.028
+          ]
+        },
+        "roc_auc": {
+          "diff": 0.0098,
+          "ci95": [
+            0.0086,
+            0.011
+          ]
+        },
+        "brier": {
+          "diff": -0.0023,
+          "ci95": [
+            -0.0026,
+            -0.002
+          ]
+        }
+      }
+    }
+  },
+  "cv_reference": {
+    "pr_auc": 0.4175,
+    "roc_auc": 0.8127,
+    "brier": 0.1024,
+    "log_loss": 0.3305
+  },
+  "calibration": {
+    "pr_auc": 0.4204,
+    "roc_auc": 0.8135,
+    "brier": 0.10223,
+    "log_loss": 0.32985,
+    "mean_pred": 0.1449,
+    "prevalence": 0.1452,
+    "calibration_in_the_large": 0.0003,
+    "calibration_slope": 1.0286,
+    "calibration_intercept": 0.0405,
+    "ece_quantile": 0.0033,
+    "n_distinct_values": 90431,
+    "calibration_in_the_large_ci95": [
+      -0.0017,
+      0.0026
+    ],
+    "calibration_slope_ci95": [
+      1.0102,
+      1.0475
+    ]
+  },
+  "reliability": [
+    {
+      "bin": 0,
+      "lo": 0.00184653012547642,
+      "hi": 0.008278139494359493,
+      "n": 6044,
+      "positives": 28,
+      "mean_pred": 0.005764859120416517,
+      "observed": 0.004632693580410324,
+      "ci_low": 0.003207237443755932,
+      "ci_high": 0.006687443034915706
+    },
+    {
+      "bin": 1,
+      "lo": 0.008278139494359493,
+      "hi": 0.01384815964847803,
+      "n": 6043,
+      "positives": 45,
+      "mean_pred": 0.010932537036772676,
+      "observed": 0.007446632467317558,
+      "ci_low": 0.005570158126175383,
+      "ci_high": 0.009948928897977534
+    },
+    {
+      "bin": 2,
+      "lo": 0.01384815964847803,
+      "hi": 0.021233098581433303,
+      "n": 6043,
+      "positives": 93,
+      "mean_pred": 0.01730073736288577,
+      "observed": 0.015389707099122952,
+      "ci_low": 0.01257969682602688,
+      "ci_high": 0.018815447252666824
+    },
+    {
+      "bin": 3,
+      "lo": 0.021233098581433303,
+      "hi": 0.031460114568471906,
+      "n": 6043,
+      "positives": 122,
+      "mean_pred": 0.026120856685103732,
+      "observed": 0.02018864802250538,
+      "ci_low": 0.0169354453287809,
+      "ci_high": 0.024051483220364538
+    },
+    {
+      "bin": 4,
+      "lo": 0.031460114568471906,
+      "hi": 0.04495620355010033,
+      "n": 6043,
+      "positives": 214,
+      "mean_pred": 0.037922752224958126,
+      "observed": 0.03541287440013238,
+      "ci_low": 0.031040296244579945,
+      "ci_high": 0.040375741659101995
+    },
+    {
+      "bin": 5,
+      "lo": 0.04495620355010033,
+      "hi": 0.061878518760204324,
+      "n": 6044,
+      "positives": 323,
+      "mean_pred": 0.05324565423473785,
+      "observed": 0.05344142951687624,
+      "ci_low": 0.04804957925487781,
+      "ci_high": 0.059400568578099736
+    },
+    {
+      "bin": 6,
+      "lo": 0.061878518760204324,
+      "hi": 0.0825263261795044,
+      "n": 6043,
+      "positives": 437,
+      "mean_pred": 0.07193871908384247,
+      "observed": 0.07231507529372828,
+      "ci_low": 0.06605284948963913,
+      "ci_high": 0.07912070347993022
+    },
+    {
+      "bin": 7,
+      "lo": 0.0825263261795044,
+      "hi": 0.10641987770795822,
+      "n": 6043,
+      "positives": 577,
+      "mean_pred": 0.0940697650561837,
+      "observed": 0.09548237630316068,
+      "ci_low": 0.08832770564714677,
+      "ci_high": 0.10315101373149989
+    },
+    {
+      "bin": 8,
+      "lo": 0.10641987770795822,
+      "hi": 0.13447541892528528,
+      "n": 6043,
+      "positives": 709,
+      "mean_pred": 0.11984267575386126,
+      "observed": 0.11732583154062552,
+      "ci_low": 0.10945417571535528,
+      "ci_high": 0.12568370056327854
+    },
+    {
+      "bin": 9,
+      "lo": 0.13447541892528528,
+      "hi": 0.1676989644765854,
+      "n": 6043,
+      "positives": 934,
+      "mean_pred": 0.1507753930960036,
+      "observed": 0.1545589938772133,
+      "ci_low": 0.14566466696384142,
+      "ci_high": 0.16389222675795237
+    },
+    {
+      "bin": 10,
+      "lo": 0.1676989644765854,
+      "hi": 0.2077723920345306,
+      "n": 6044,
+      "positives": 1148,
+      "mean_pred": 0.18724376070704546,
+      "observed": 0.1899404367968233,
+      "ci_low": 0.18024954411621735,
+      "ci_high": 0.2000252158093106
+    },
+    {
+      "bin": 11,
+      "lo": 0.2077723920345306,
+      "hi": 0.2580923438072205,
+      "n": 6043,
+      "positives": 1416,
+      "mean_pred": 0.23184907916965972,
+      "observed": 0.23432070163825913,
+      "ci_low": 0.22381205049587388,
+      "ci_high": 0.2451669161486003
+    },
+    {
+      "bin": 12,
+      "lo": 0.2580923438072205,
+      "hi": 0.3217726469039917,
+      "n": 6043,
+      "positives": 1805,
+      "mean_pred": 0.28816592394467244,
+      "observed": 0.298692702300182,
+      "ci_low": 0.2872840124633355,
+      "ci_high": 0.3103571665606462
+    },
+    {
+      "bin": 13,
+      "lo": 0.3217726469039917,
+      "hi": 0.4139271378517153,
+      "n": 6043,
+      "positives": 2172,
+      "mean_pred": 0.3643885219400931,
+      "observed": 0.35942412708919413,
+      "ci_low": 0.3474190266693551,
+      "ci_high": 0.3716078385841365
+    },
+    {
+      "bin": 14,
+      "lo": 0.4139271378517153,
+      "hi": 0.8438477516174316,
+      "n": 6044,
+      "positives": 3139,
+      "mean_pred": 0.5138000094638133,
+      "observed": 0.5193580410324289,
+      "ci_low": 0.5067538132211344,
+      "ci_high": 0.5319376772210818
+    }
+  ],
+  "thresholds": {
+    "screening": 0.13668422400951385,
+    "high_specificity": 0.3045978546142578
+  },
+  "operating_points": {
+    "screening": {
+      "threshold": 0.13668422400951385,
+      "sensitivity": 0.8015,
+      "specificity": 0.6733,
+      "ppv": 0.2941,
+      "npv": 0.9523,
+      "flagged_rate": 0.3956,
+      "tp": 10549,
+      "fp": 25315,
+      "fn": 2613,
+      "tn": 52172,
+      "sensitivity_ci95": [
+        0.7948,
+        0.8091
+      ],
+      "specificity_ci95": [
+        0.6705,
+        0.6766
+      ],
+      "ppv_ci95": [
+        0.2896,
+        0.299
+      ],
+      "npv_ci95": [
+        0.9505,
+        0.9541
+      ],
+      "flagged_rate_ci95": [
+        0.3924,
+        0.3983
+      ]
+    },
+    "high_specificity": {
+      "threshold": 0.3045978546142578,
+      "sensitivity": 0.4382,
+      "specificity": 0.8996,
+      "ppv": 0.4258,
+      "npv": 0.9041,
+      "flagged_rate": 0.1494,
+      "tp": 5768,
+      "fp": 7777,
+      "fn": 7394,
+      "tn": 69710,
+      "sensitivity_ci95": [
+        0.4298,
+        0.4459
+      ],
+      "specificity_ci95": [
+        0.8977,
+        0.9018
+      ],
+      "ppv_ci95": [
+        0.4177,
+        0.434
+      ],
+      "npv_ci95": [
+        0.902,
+        0.9061
+      ],
+      "flagged_rate_ci95": [
+        0.1471,
+        0.1517
+      ]
+    }
+  },
+  "oof_operating_points": {
+    "screening": {
+      "threshold": 0.13668422400951385,
+      "sensitivity": 0.8,
+      "specificity": 0.6743,
+      "ppv": 0.2944,
+      "npv": 0.952,
+      "flagged_rate": 0.3946,
+      "tp": 42118,
+      "fp": 100962,
+      "fn": 10529,
+      "tn": 208983
+    },
+    "high_specificity": {
+      "threshold": 0.3045978546142578,
+      "sensitivity": 0.4389,
+      "specificity": 0.9,
+      "ppv": 0.4271,
+      "npv": 0.9042,
+      "flagged_rate": 0.1492,
+      "tp": 23108,
+      "fp": 30994,
+      "fn": 29539,
+      "tn": 278951
+    }
+  },
+  "risk_bands": [
+    {
+      "name": "low",
+      "min_prob": 0.0,
+      "max_prob": 0.05,
+      "n": 32078,
+      "share_of_rows": 0.3539,
+      "positives": 592,
+      "share_of_positives": 0.045,
+      "observed_rate": 0.0185,
+      "ci_low": 0.017,
+      "ci_high": 0.02,
+      "mean_pred": 0.0212
+    },
+    {
+      "name": "moderate",
+      "min_prob": 0.05,
+      "max_prob": 0.13668422400951385,
+      "n": 22707,
+      "share_of_rows": 0.2505,
+      "positives": 2021,
+      "share_of_positives": 0.1535,
+      "observed_rate": 0.089,
+      "ci_low": 0.0854,
+      "ci_high": 0.0928,
+      "mean_pred": 0.0887
+    },
+    {
+      "name": "high",
+      "min_prob": 0.13668422400951385,
+      "max_prob": 0.3,
+      "n": 21928,
+      "share_of_rows": 0.2419,
+      "positives": 4665,
+      "share_of_positives": 0.3544,
+      "observed_rate": 0.2127,
+      "ci_low": 0.2074,
+      "ci_high": 0.2182,
+      "mean_pred": 0.2078
+    },
+    {
+      "name": "very_high",
+      "min_prob": 0.3,
+      "max_prob": 1.0,
+      "n": 13936,
+      "share_of_rows": 0.1537,
+      "positives": 5884,
+      "share_of_positives": 0.447,
+      "observed_rate": 0.4222,
+      "ci_low": 0.414,
+      "ci_high": 0.4304,
+      "mean_pred": 0.4221
+    }
+  ],
+  "subgroups": {
+    "sex": {
+      "Female": {
+        "n": 47291,
+        "positives": 6585,
+        "prevalence": 0.1392,
+        "mean_pred": 0.1403,
+        "calibration_in_the_large": -0.0011,
+        "roc_auc": 0.8109,
+        "pr_auc": 0.4062,
+        "brier": 0.09961,
+        "screening": {
+          "sensitivity": 0.7901,
+          "specificity": 0.6822,
+          "ppv": 0.2868,
+          "flagged_rate": 0.3836,
+          "sensitivity_ci95": [
+            0.7788,
+            0.8003
+          ]
+        },
+        "roc_auc_ci95": [
+          0.8052,
+          0.8164
+        ]
+      },
+      "Male": {
+        "n": 43358,
+        "positives": 6577,
+        "prevalence": 0.1517,
+        "mean_pred": 0.1499,
+        "calibration_in_the_large": 0.0018,
+        "roc_auc": 0.8158,
+        "pr_auc": 0.4346,
+        "brier": 0.10509,
+        "screening": {
+          "sensitivity": 0.8128,
+          "specificity": 0.6635,
+          "ppv": 0.3016,
+          "flagged_rate": 0.4088,
+          "sensitivity_ci95": [
+            0.8039,
+            0.8235
+          ]
+        },
+        "roc_auc_ci95": [
+          0.8111,
+          0.8199
+        ]
+      }
+    },
+    "age": {
+      "18-34": {
+        "n": 15952,
+        "positives": 343,
+        "prevalence": 0.0215,
+        "mean_pred": 0.0214,
+        "calibration_in_the_large": 0.0001,
+        "roc_auc": 0.7787,
+        "pr_auc": 0.1115,
+        "brier": 0.02008,
+        "screening": {
+          "sensitivity": 0.1137,
+          "specificity": 0.9914,
+          "ppv": 0.2254,
+          "flagged_rate": 0.0108,
+          "sensitivity_ci95": [
+            0.0802,
+            0.1487
+          ]
+        },
+        "roc_auc_ci95": [
+          0.7507,
+          0.8016
+        ]
+      },
+      "35-49": {
+        "n": 17541,
+        "positives": 1294,
+        "prevalence": 0.0738,
+        "mean_pred": 0.0757,
+        "calibration_in_the_large": -0.0019,
+        "roc_auc": 0.8074,
+        "pr_auc": 0.2562,
+        "brier": 0.06106,
+        "screening": {
+          "sensitivity": 0.5263,
+          "specificity": 0.8648,
+          "ppv": 0.2367,
+          "flagged_rate": 0.164,
+          "sensitivity_ci95": [
+            0.4958,
+            0.5525
+          ]
+        },
+        "roc_auc_ci95": [
+          0.7948,
+          0.8177
+        ]
+      },
+      "50-64": {
+        "n": 22763,
+        "positives": 3980,
+        "prevalence": 0.1748,
+        "mean_pred": 0.1751,
+        "calibration_in_the_large": -0.0003,
+        "roc_auc": 0.781,
+        "pr_auc": 0.4297,
+        "brier": 0.12158,
+        "screening": {
+          "sensitivity": 0.8221,
+          "specificity": 0.5824,
+          "ppv": 0.2944,
+          "flagged_rate": 0.4883,
+          "sensitivity_ci95": [
+            0.8097,
+            0.8332
+          ]
+        },
+        "roc_auc_ci95": [
+          0.7736,
+          0.7887
+        ]
+      },
+      "65+": {
+        "n": 34393,
+        "positives": 7545,
+        "prevalence": 0.2194,
+        "mean_pred": 0.2175,
+        "calibration_in_the_large": 0.0019,
+        "roc_auc": 0.7423,
+        "pr_auc": 0.4479,
+        "brier": 0.14852,
+        "screening": {
+          "sensitivity": 0.8691,
+          "specificity": 0.436,
+          "ppv": 0.3022,
+          "flagged_rate": 0.6309,
+          "sensitivity_ci95": [
+            0.8619,
+            0.8766
+          ]
+        },
+        "roc_auc_ci95": [
+          0.7357,
+          0.7481
+        ]
+      }
+    },
+    "race_ethnicity": {
+      "Black NH": {
+        "n": 7010,
+        "positives": 1478,
+        "prevalence": 0.2108,
+        "mean_pred": 0.168,
+        "calibration_in_the_large": 0.0429,
+        "roc_auc": 0.8011,
+        "pr_auc": 0.4892,
+        "brier": 0.13679,
+        "screening": {
+          "sensitivity": 0.8187,
+          "specificity": 0.6321,
+          "ppv": 0.3729,
+          "flagged_rate": 0.4629,
+          "sensitivity_ci95": [
+            0.8019,
+            0.8387
+          ]
+        },
+        "roc_auc_ci95": [
+          0.7906,
+          0.8134
+        ]
+      },
+      "Hispanic": {
+        "n": 9671,
+        "positives": 1330,
+        "prevalence": 0.1375,
+        "mean_pred": 0.1205,
+        "calibration_in_the_large": 0.017,
+        "roc_auc": 0.839,
+        "pr_auc": 0.4357,
+        "brier": 0.095,
+        "screening": {
+          "sensitivity": 0.7782,
+          "specificity": 0.7602,
+          "ppv": 0.341,
+          "flagged_rate": 0.3138,
+          "sensitivity_ci95": [
+            0.7524,
+            0.798
+          ]
+        },
+        "roc_auc_ci95": [
+          0.8287,
+          0.848
+        ]
+      },
+      "Multiracial NH": {
+        "n": 2148,
+        "positives": 293,
+        "prevalence": 0.1364,
+        "mean_pred": 0.1306,
+        "calibration_in_the_large": 0.0058,
+        "roc_auc": 0.8288,
+        "pr_auc": 0.4161,
+        "brier": 0.09576,
+        "screening": {
+          "sensitivity": 0.7918,
+          "specificity": 0.7272,
+          "ppv": 0.3144,
+          "flagged_rate": 0.3436,
+          "sensitivity_ci95": [
+            0.7455,
+            0.8357
+          ]
+        },
+        "roc_auc_ci95": [
+          0.8032,
+          0.8486
+        ]
+      },
+      "Other race NH": {
+        "n": 4829,
+        "positives": 703,
+        "prevalence": 0.1456,
+        "mean_pred": 0.119,
+        "calibration_in_the_large": 0.0266,
+        "roc_auc": 0.8322,
+        "pr_auc": 0.4522,
+        "brier": 0.10038,
+        "screening": {
+          "sensitivity": 0.7354,
+          "specificity": 0.7642,
+          "ppv": 0.347,
+          "flagged_rate": 0.3086,
+          "sensitivity_ci95": [
+            0.7087,
+            0.774
+          ]
+        },
+        "roc_auc_ci95": [
+          0.8184,
+          0.8469
+        ]
+      },
+      "White NH": {
+        "n": 65197,
+        "positives": 9076,
+        "prevalence": 0.1392,
+        "mean_pred": 0.148,
+        "calibration_in_the_large": -0.0088,
+        "roc_auc": 0.8098,
+        "pr_auc": 0.4074,
+        "brier": 0.09975,
+        "screening": {
+          "sensitivity": 0.8072,
+          "specificity": 0.6572,
+          "ppv": 0.2758,
+          "flagged_rate": 0.4074,
+          "sensitivity_ci95": [
+            0.799,
+            0.8166
+          ]
+        },
+        "roc_auc_ci95": [
+          0.8053,
+          0.8143
+        ]
+      },
+      "Unknown": {
+        "n": 1794,
+        "positives": 282,
+        "prevalence": 0.1572,
+        "mean_pred": 0.1584,
+        "calibration_in_the_large": -0.0012,
+        "roc_auc": 0.804,
+        "pr_auc": 0.4539,
+        "brier": 0.10888,
+        "screening": {
+          "sensitivity": 0.8121,
+          "specificity": 0.6276,
+          "ppv": 0.2891,
+          "flagged_rate": 0.4415,
+          "sensitivity_ci95": [
+            0.7684,
+            0.8531
+          ]
+        },
+        "roc_auc_ci95": [
+          0.7764,
+          0.8317
+        ]
+      }
+    },
+    "income": {
+      "100-200k": {
+        "n": 16444,
+        "positives": 1668,
+        "prevalence": 0.1014,
+        "mean_pred": 0.0983,
+        "calibration_in_the_large": 0.0031,
+        "roc_auc": 0.813,
+        "pr_auc": 0.3245,
+        "brier": 0.07884,
+        "screening": {
+          "sensitivity": 0.6517,
+          "specificity": 0.7936,
+          "ppv": 0.2628,
+          "flagged_rate": 0.2516,
+          "sensitivity_ci95": [
+            0.6305,
+            0.6734
+          ]
+        },
+        "roc_auc_ci95": [
+          0.8055,
+          0.8226
+        ]
+      },
+      "15-25k": {
+        "n": 6627,
+        "positives": 1482,
+        "prevalence": 0.2236,
+        "mean_pred": 0.2218,
+        "calibration_in_the_large": 0.0018,
+        "roc_auc": 0.7799,
+        "pr_auc": 0.4847,
+        "brier": 0.14357,
+        "screening": {
+          "sensitivity": 0.8887,
+          "specificity": 0.4733,
+          "ppv": 0.327,
+          "flagged_rate": 0.6077,
+          "sensitivity_ci95": [
+            0.8717,
+            0.9044
+          ]
+        },
+        "roc_auc_ci95": [
+          0.7675,
+          0.7925
+        ]
+      },
+      "25-35k": {
+        "n": 8173,
+        "positives": 1538,
+        "prevalence": 0.1882,
+        "mean_pred": 0.189,
+        "calibration_in_the_large": -0.0008,
+        "roc_auc": 0.8033,
+        "pr_auc": 0.4636,
+        "brier": 0.12468,
+        "screening": {
+          "sensitivity": 0.8927,
+          "specificity": 0.5554,
+          "ppv": 0.3176,
+          "flagged_rate": 0.5289,
+          "sensitivity_ci95": [
+            0.8755,
+            0.9062
+          ]
+        },
+        "roc_auc_ci95": [
+          0.7914,
+          0.8118
+        ]
+      },
+      "35-50k": {
+        "n": 9967,
+        "positives": 1697,
+        "prevalence": 0.1703,
+        "mean_pred": 0.1687,
+        "calibration_in_the_large": 0.0016,
+        "roc_auc": 0.8014,
+        "pr_auc": 0.4507,
+        "brier": 0.11618,
+        "screening": {
+          "sensitivity": 0.8527,
+          "specificity": 0.6036,
+          "ppv": 0.3062,
+          "flagged_rate": 0.4741,
+          "sensitivity_ci95": [
+            0.8346,
+            0.8678
+          ]
+        },
+        "roc_auc_ci95": [
+          0.7917,
+          0.8106
+        ]
+      },
+      "50-100k": {
+        "n": 22117,
+        "positives": 3004,
+        "prevalence": 0.1358,
+        "mean_pred": 0.1374,
+        "calibration_in_the_large": -0.0015,
+        "roc_auc": 0.8109,
+        "pr_auc": 0.4091,
+        "brier": 0.09739,
+        "screening": {
+          "sensitivity": 0.785,
+          "specificity": 0.6808,
+          "ppv": 0.2788,
+          "flagged_rate": 0.3824,
+          "sensitivity_ci95": [
+            0.7697,
+            0.7977
+          ]
+        },
+        "roc_auc_ci95": [
+          0.8038,
+          0.8181
+        ]
+      },
+      "<15k": {
+        "n": 4133,
+        "positives": 892,
+        "prevalence": 0.2158,
+        "mean_pred": 0.2155,
+        "calibration_in_the_large": 0.0003,
+        "roc_auc": 0.7756,
+        "pr_auc": 0.4641,
+        "brier": 0.14206,
+        "screening": {
+          "sensitivity": 0.8778,
+          "specificity": 0.5063,
+          "ppv": 0.3286,
+          "flagged_rate": 0.5766,
+          "sensitivity_ci95": [
+            0.8574,
+            0.8969
+          ]
+        },
+        "roc_auc_ci95": [
+          0.7613,
+          0.7919
+        ]
+      },
+      ">=200k": {
+        "n": 5922,
+        "positives": 391,
+        "prevalence": 0.066,
+        "mean_pred": 0.0701,
+        "calibration_in_the_large": -0.0041,
+        "roc_auc": 0.8295,
+        "pr_auc": 0.2637,
+        "brier": 0.05422,
+        "screening": {
+          "sensitivity": 0.5678,
+          "specificity": 0.8778,
+          "ppv": 0.2472,
+          "flagged_rate": 0.1516,
+          "sensitivity_ci95": [
+            0.5219,
+            0.6165
+          ]
+        },
+        "roc_auc_ci95": [
+          0.8088,
+          0.8492
+        ]
+      },
+      "Unknown": {
+        "n": 17266,
+        "positives": 2490,
+        "prevalence": 0.1442,
+        "mean_pred": 0.1435,
+        "calibration_in_the_large": 0.0007,
+        "roc_auc": 0.8037,
+        "pr_auc": 0.4066,
+        "brier": 0.10308,
+        "screening": {
+          "sensitivity": 0.788,
+          "specificity": 0.6649,
+          "ppv": 0.2838,
+          "flagged_rate": 0.4004,
+          "sensitivity_ci95": [
+            0.7722,
+            0.8026
+          ]
+        },
+        "roc_auc_ci95": [
+          0.7954,
+          0.8124
+        ]
+      }
+    }
+  },
+  "subgroup_note": "PR-AUC depends on subgroup prevalence and is not comparable across groups; compare ROC-AUC, calibration-in-the-large and sensitivity at the screening threshold.",
+  "permutation_importance": {
+    "baseline": {
+      "pr_auc": 0.4197,
+      "roc_auc": 0.8126
+    },
+    "n_rows": 30000,
+    "n_repeats": 5,
+    "ranking": [
+      "_AGE80",
+      "GENHLTH",
+      "BMI (WEIGHT2+HEIGHT3)",
+      "CHCKDNY2",
+      "ALCDAY4",
+      "SEXVAR",
+      "RMVTETH4",
+      "EMPLOY1",
+      "CVDINFR4",
+      "DIFFWALK",
+      "EXERANY2",
+      "_SMOKER3",
+      "EDUCA",
+      "CVDCRHD4",
+      "CVDSTRK3",
+      "MARITAL",
+      "PHYSHLTH",
+      "MENTHLTH",
+      "AVEDRNK4",
+      "INCOME3",
+      "ASTHMA3",
+      "CHCCOPD3",
+      "RENTHOM1",
+      "HAVARTH4",
+      "DIFFALON",
+      "DRNK3GE5",
+      "ECIGNOW3",
+      "ADDEPEV3",
+      "USENOW3",
+      "DECIDE",
+      "DIFFDRES"
+    ],
+    "groups": {
+      "SEXVAR": {
+        "pr_auc": {
+          "mean": 0.00885,
+          "sd": 0.0019
+        },
+        "roc_auc": {
+          "mean": 0.00523,
+          "sd": 0.00057
+        }
+      },
+      "GENHLTH": {
+        "pr_auc": {
+          "mean": 0.05393,
+          "sd": 0.00397
+        },
+        "roc_auc": {
+          "mean": 0.04192,
+          "sd": 0.00212
+        }
+      },
+      "PHYSHLTH": {
+        "pr_auc": {
+          "mean": 0.00153,
+          "sd": 0.00043
+        },
+        "roc_auc": {
+          "mean": 0.0004,
+          "sd": 6e-05
+        }
+      },
+      "MENTHLTH": {
+        "pr_auc": {
+          "mean": 0.00139,
+          "sd": 0.00038
+        },
+        "roc_auc": {
+          "mean": 0.0004,
+          "sd": 9e-05
+        }
+      },
+      "EXERANY2": {
+        "pr_auc": {
+          "mean": 0.00216,
+          "sd": 0.0004
+        },
+        "roc_auc": {
+          "mean": 0.00143,
+          "sd": 0.00015
+        }
+      },
+      "RMVTETH4": {
+        "pr_auc": {
+          "mean": 0.00376,
+          "sd": 0.00073
+        },
+        "roc_auc": {
+          "mean": 0.00229,
+          "sd": 0.00031
+        }
+      },
+      "CVDINFR4": {
+        "pr_auc": {
+          "mean": 0.00332,
+          "sd": 0.00032
+        },
+        "roc_auc": {
+          "mean": 0.00153,
+          "sd": 5e-05
+        }
+      },
+      "CVDCRHD4": {
+        "pr_auc": {
+          "mean": 0.00173,
+          "sd": 0.00108
+        },
+        "roc_auc": {
+          "mean": 0.00072,
+          "sd": 0.00039
+        }
+      },
+      "CVDSTRK3": {
+        "pr_auc": {
+          "mean": 0.00172,
+          "sd": 0.00025
+        },
+        "roc_auc": {
+          "mean": 0.00093,
+          "sd": 5e-05
+        }
+      },
+      "ASTHMA3": {
+        "pr_auc": {
+          "mean": 0.00096,
+          "sd": 0.00035
+        },
+        "roc_auc": {
+          "mean": 0.00038,
+          "sd": 7e-05
+        }
+      },
+      "CHCCOPD3": {
+        "pr_auc": {
+          "mean": 0.00096,
+          "sd": 0.00023
+        },
+        "roc_auc": {
+          "mean": 0.0004,
+          "sd": 0.0001
+        }
+      },
+      "ADDEPEV3": {
+        "pr_auc": {
+          "mean": 0.00023,
+          "sd": 2e-05
+        },
+        "roc_auc": {
+          "mean": 6e-05,
+          "sd": 4e-05
+        }
+      },
+      "CHCKDNY2": {
+        "pr_auc": {
+          "mean": 0.02392,
+          "sd": 0.00256
+        },
+        "roc_auc": {
+          "mean": 0.00622,
+          "sd": 0.00035
+        }
+      },
+      "HAVARTH4": {
+        "pr_auc": {
+          "mean": 0.00066,
+          "sd": 0.00014
+        },
+        "roc_auc": {
+          "mean": 0.00043,
+          "sd": 8e-05
+        }
+      },
+      "MARITAL": {
+        "pr_auc": {
+          "mean": 0.00159,
+          "sd": 0.00038
+        },
+        "roc_auc": {
+          "mean": 0.00053,
+          "sd": 0.0001
+        }
+      },
+      "EDUCA": {
+        "pr_auc": {
+          "mean": 0.00188,
+          "sd": 0.00032
+        },
+        "roc_auc": {
+          "mean": 0.0006,
+          "sd": 0.00016
+        }
+      },
+      "RENTHOM1": {
+        "pr_auc": {
+          "mean": 0.00085,
+          "sd": 0.00019
+        },
+        "roc_auc": {
+          "mean": 0.00016,
+          "sd": 7e-05
+        }
+      },
+      "EMPLOY1": {
+        "pr_auc": {
+          "mean": 0.00359,
+          "sd": 0.00109
+        },
+        "roc_auc": {
+          "mean": 0.00202,
+          "sd": 0.00031
+        }
+      },
+      "INCOME3": {
+        "pr_auc": {
+          "mean": 0.00102,
+          "sd": 0.00038
+        },
+        "roc_auc": {
+          "mean": 0.00061,
+          "sd": 0.00012
+        }
+      },
+      "DECIDE": {
+        "pr_auc": {
+          "mean": 0.00016,
+          "sd": 9e-05
+        },
+        "roc_auc": {
+          "mean": 5e-05,
+          "sd": 5e-05
+        }
+      },
+      "DIFFWALK": {
+        "pr_auc": {
+          "mean": 0.00235,
+          "sd": 0.00078
+        },
+        "roc_auc": {
+          "mean": 0.00135,
+          "sd": 0.00034
+        }
+      },
+      "DIFFDRES": {
+        "pr_auc": {
+          "mean": 4e-05,
+          "sd": 0.00012
+        },
+        "roc_auc": {
+          "mean": -1e-05,
+          "sd": 1e-05
+        }
+      },
+      "DIFFALON": {
+        "pr_auc": {
+          "mean": 0.00041,
+          "sd": 9e-05
+        },
+        "roc_auc": {
+          "mean": 2e-05,
+          "sd": 2e-05
+        }
+      },
+      "USENOW3": {
+        "pr_auc": {
+          "mean": 0.00019,
+          "sd": 4e-05
+        },
+        "roc_auc": {
+          "mean": 3e-05,
+          "sd": 1e-05
+        }
+      },
+      "ECIGNOW3": {
+        "pr_auc": {
+          "mean": 0.00029,
+          "sd": 0.00019
+        },
+        "roc_auc": {
+          "mean": 0.0001,
+          "sd": 8e-05
+        }
+      },
+      "ALCDAY4": {
+        "pr_auc": {
+          "mean": 0.01671,
+          "sd": 0.00275
+        },
+        "roc_auc": {
+          "mean": 0.00999,
+          "sd": 0.0008
+        }
+      },
+      "AVEDRNK4": {
+        "pr_auc": {
+          "mean": 0.00122,
+          "sd": 0.00077
+        },
+        "roc_auc": {
+          "mean": 0.00033,
+          "sd": 0.00013
+        }
+      },
+      "DRNK3GE5": {
+        "pr_auc": {
+          "mean": 0.00038,
+          "sd": 0.00012
+        },
+        "roc_auc": {
+          "mean": 0.00017,
+          "sd": 4e-05
+        }
+      },
+      "_AGE80": {
+        "pr_auc": {
+          "mean": 0.066,
+          "sd": 0.00293
+        },
+        "roc_auc": {
+          "mean": 0.07675,
+          "sd": 0.00343
+        }
+      },
+      "_SMOKER3": {
+        "pr_auc": {
+          "mean": 0.00209,
+          "sd": 0.00023
+        },
+        "roc_auc": {
+          "mean": 0.00076,
+          "sd": 5e-05
+        }
+      },
+      "BMI (WEIGHT2+HEIGHT3)": {
+        "pr_auc": {
+          "mean": 0.04975,
+          "sd": 0.00237
+        },
+        "roc_auc": {
+          "mean": 0.02823,
+          "sd": 0.00167
+        }
+      }
+    }
+  },
+  "shap": {
+    "scale": "log-odds",
+    "n_rows": 5000,
+    "expected_value": -1.7785,
+    "mean_abs": {
+      "_AGE80": 0.56992,
+      "GENHLTH": 0.45242,
+      "BMI": 0.33099,
+      "ALCDAY4": 0.14818,
+      "SEXVAR": 0.131,
+      "RMVTETH4": 0.11988,
+      "EMPLOY1": 0.09481,
+      "CHCKDNY2": 0.08802,
+      "DIFFWALK": 0.07961,
+      "EXERANY2": 0.07621,
+      "AVEDRNK4": 0.0606,
+      "CVDINFR4": 0.04355,
+      "CVDCRHD4": 0.04135,
+      "INCOME3": 0.03832,
+      "HAVARTH4": 0.03743,
+      "ASTHMA3": 0.03137,
+      "MARITAL": 0.03064,
+      "MENTHLTH": 0.02752,
+      "CVDSTRK3": 0.02601,
+      "EDUCA": 0.02395,
+      "_SMOKER3": 0.02334,
+      "PHYSHLTH": 0.01989,
+      "CHCCOPD3": 0.01449,
+      "ECIGNOW3": 0.01207,
+      "ADDEPEV3": 0.01112,
+      "DRNK3GE5": 0.01035,
+      "RENTHOM1": 0.01024,
+      "DECIDE": 0.00443,
+      "USENOW3": 0.00339,
+      "DIFFDRES": 0.0031,
+      "DIFFALON": 0.00183
+    },
+    "value_shap_correlation": {
+      "ADDEPEV3": 0.812,
+      "ALCDAY4": -0.93,
+      "ASTHMA3": 0.939,
+      "AVEDRNK4": -0.595,
+      "BMI": 0.92,
+      "CHCCOPD3": -0.883,
+      "CHCKDNY2": 0.996,
+      "CVDCRHD4": 0.99,
+      "CVDINFR4": 0.994,
+      "CVDSTRK3": 0.98,
+      "DECIDE": 0.532,
+      "DIFFALON": -0.096,
+      "DIFFDRES": -0.898,
+      "DIFFWALK": 0.979,
+      "DRNK3GE5": -0.673,
+      "EDUCA": -0.776,
+      "EXERANY2": -0.978,
+      "GENHLTH": 0.964,
+      "HAVARTH4": 0.872,
+      "INCOME3": -0.824,
+      "MENTHLTH": -0.797,
+      "PHYSHLTH": 0.189,
+      "RMVTETH4": 0.934,
+      "SEXVAR": 0.956,
+      "USENOW3": -0.9,
+      "_AGE80": 0.908
+    },
+    "additivity_max_error": 7.152557373046875e-06
+  },
+  "library_versions": {
+    "python": "3.12.15",
+    "scikit-learn": "1.9.1",
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "scipy": "1.18.1",
+    "joblib": "1.6.0",
+    "lightgbm": "4.7.0",
+    "xgboost": "3.4.1",
+    "imbalanced-learn": "0.14.2"
+  },
+  "runtime_s": 333.0,
+  "runs": [
+    {
+      "at_utc": "2026-10-16T15:19:01+00:00",
+      "model_sha256": "795f5d711fbca180346584a3a95c5030450a29d3167fc2262fc55b0d04bd62aa",
+      "allow_new_model": false
+    }
+  ]
+}

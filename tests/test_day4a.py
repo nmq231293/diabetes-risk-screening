@@ -143,6 +143,8 @@ def test_evaluate_tuned_oof_one_se_and_ablation(tmp_root, capsys):
     _, y = _xy(600)
     _, fp = selection.make_folds(y, CFG)
     cfg = _cfg(expected_fold_fingerprint=fp)
+    cfg["risk_bands"] = [{"name": "low", "min_prob": 0.0, "max_prob": "screening"},  # synthetic scores
+                         {"name": "high", "min_prob": "screening", "max_prob": 1.0}]
     best = {"lgbm": tuning.full_params("lgbm", tuning.DEFAULTS["lgbm"]) | SMALL["lgbm"],
             "hgb": tuning.full_params("hgb", tuning.DEFAULTS["hgb"]) | SMALL["hgb"]}
     out = tuning.evaluate_tuned(best, cfg)
@@ -160,11 +162,18 @@ def test_evaluate_tuned_oof_one_se_and_ablation(tmp_root, capsys):
     assert base == out["results"][f"{name}|tuned"]["cv"]["pr_auc"]["folds"]  # same config, same folds
 
     calib, calibrator, probs, folds = freeze.calibrate_champion(f"{name}|tuned", cfg)
+    assert calibrator is None and calib["calibrator"] == {"method": "none"}  # config: raw probabilities
+    np.testing.assert_array_equal(probs["final"], oof[f"{name}|tuned"].to_numpy())
+    assert {"isotonic_crossfit", "sigmoid_crossfit"} <= set(calib["report"])  # alternatives still reported
     assert (tmp_root / "reports" / "figures" / "reliability_champion.png").exists()
     t = freeze.thresholds_and_bands(oof["target"].to_numpy(), probs, folds, cfg)
     assert t["at_threshold"]["screening"]["sensitivity"] >= cfg["thresholds"]["screening_sensitivity"]
+    assert t["at_threshold"]["high_specificity"]["specificity"] >= cfg["thresholds"]["high_specificity"]
+    assert t["risk_bands"][0]["max_prob"] == t["thresholds"]["screening"]
     frozen = freeze.freeze_day4a(out, abl, calib, t, cfg)
     assert frozen["test_set_used"] is False and freeze.load_frozen(cfg)["content_sha256"] == frozen["content_sha256"]
+    again = freeze.refreeze_from_files(cfg)
+    assert again["thresholds"] == frozen["thresholds"] and again["content_sha256"] == frozen["content_sha256"]
 
     path = selection.metrics_path(freeze.FROZEN_FILE, cfg)
     d = json.loads(path.read_text())
@@ -197,7 +206,8 @@ def test_isotonic_calibrator_matches_sklearn_and_round_trips():
 def test_crossfit_calibration_improves_brier_without_leaking():
     p, y = _miscalibrated()
     folds, _ = selection.make_folds(pd.Series(y), CFG)
-    report, final, probs = cal.evaluate_calibration(p, y, folds)
+    report, final, probs = cal.evaluate_calibration(p, y, folds, method="isotonic")
+    assert isinstance(final, cal.IsotonicCalibrator)
     assert not np.isnan(probs["isotonic_crossfit"]).any()
     assert report["isotonic_crossfit"]["brier"] < report["raw_oof"]["brier"]
     assert report["isotonic_apparent"]["brier"] <= report["isotonic_crossfit"]["brier"]  # apparent is optimistic
@@ -239,7 +249,7 @@ def test_youden_matches_brute_force():
 
 
 def test_band_table_covers_every_row_including_one():
-    bands = CFG["risk_bands"]
+    bands = thr.resolve_bands(CFG["risk_bands"], {"screening": 0.15})
     p = np.array([0.0, 0.049, 0.05, 0.149, 0.15, 0.3, 0.99, 1.0])
     y = np.array([0, 0, 0, 1, 0, 1, 1, 1])
     table = thr.risk_band_table(y, p, bands)
@@ -251,4 +261,22 @@ def test_band_table_covers_every_row_including_one():
 
 def test_config_bands_satisfy_the_api_contract():
     from diabetes_risk.api.service import parse_risk_bands
-    assert [b.name for b in parse_risk_bands(CFG["risk_bands"])] == [b["name"] for b in CFG["risk_bands"]]
+    bands = thr.resolve_bands(CFG["risk_bands"], {"screening": 0.142})
+    assert [b.name for b in parse_risk_bands(bands)] == [b["name"] for b in CFG["risk_bands"]]
+    assert bands[1]["max_prob"] == bands[2]["min_prob"] == 0.142
+    with pytest.raises(ValueError):
+        thr.resolve_bands(CFG["risk_bands"], {"screening": 0.40})  # would invert the high band
+
+
+def test_specificity_threshold_is_the_smallest_meeting_target():
+    p, y = _miscalibrated(5000)
+    t = thr.threshold_for_specificity(y, p, 0.9)
+    assert thr.confusion_at(y, p, t)["specificity"] >= 0.9
+    lower = np.unique(p[p < t])
+    assert thr.confusion_at(y, p, lower[-1])["specificity"] < 0.9
+
+
+@pytest.mark.parametrize("name", MODELS)
+def test_estimator_params_are_strict_json(name):
+    params = tuning.full_params(name, tuning.DEFAULTS[name])
+    json.dumps(tuning.estimator_params(name, params, CFG), allow_nan=False)  # XGBoost has missing=nan

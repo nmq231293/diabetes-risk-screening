@@ -13,4 +13,4 @@ PyYAML==6.0.3
 lightgbm==4.7.0
 imbalanced-learn==0.14.2
 sklearn-compat==0.1.6
-# xgboost==3.4.1  # uncomment only if the champion is XGBoost (large wheel)
+xgboost-cpu==3.4.1  # champion is XGBoost (Day 4a); CPU-only wheel of xgboost 3.4.1, same module

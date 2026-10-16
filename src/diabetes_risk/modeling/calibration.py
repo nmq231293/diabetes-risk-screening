@@ -130,35 +130,39 @@ def crossfit_calibrated(p: np.ndarray, y: np.ndarray, folds: list, method: str =
 
 
 def evaluate_calibration(p_oof: np.ndarray, y: np.ndarray, folds: list, n_bins: int = 15,
-                         method: str = "isotonic") -> tuple[dict, IsotonicCalibrator, dict[str, np.ndarray]]:
-    """Raw vs calibrated metrics; returns (report, final calibrator fitted on all OOF, probability vectors)."""
+                         method: str = "none", compare: tuple[str, ...] = ("isotonic", "sigmoid"),
+                         ) -> tuple[dict, object | None, dict[str, np.ndarray]]:
+    """Raw vs calibrated OOF metrics; returns (report, final calibrator or None, probability vectors).
+
+    "{m}_apparent" is fitted and scored on the same OOF (optimistic); "{m}_crossfit" is the honest estimate.
+    """
     y = np.asarray(y)
-    final = CALIBRATORS[method]().fit(p_oof, y)
-    probs = {
-        "raw_oof": p_oof,
-        f"{method}_apparent": final.transform(p_oof),         # fitted and scored on the same OOF (optimistic)
-        f"{method}_crossfit": crossfit_calibrated(p_oof, y, folds, method),
-        "sigmoid_crossfit": crossfit_calibrated(p_oof, y, folds, "sigmoid"),
-    }
+    probs = {"raw_oof": p_oof}
+    for m in dict.fromkeys(list(compare) + ([method] if method != "none" else [])):
+        probs[f"{m}_apparent"] = CALIBRATORS[m]().fit(p_oof, y).transform(p_oof)
+        probs[f"{m}_crossfit"] = crossfit_calibrated(p_oof, y, folds, m)
+    final = None if method == "none" else CALIBRATORS[method]().fit(p_oof, y)
     report = {name: calibration_metrics(y, pv, n_bins) for name, pv in probs.items()}
     report["per_fold_brier"] = {
         name: [round(float(brier_score_loss(y[te], pv[te])), 5) for _, te in folds]
-        for name, pv in probs.items() if name != f"{method}_apparent"
+        for name, pv in probs.items() if not name.endswith("_apparent")
     }
-    report["reliability"] = {name: reliability_table(y, probs[name], n_bins)
-                             for name in ("raw_oof", f"{method}_crossfit")}
+    report["reliability"] = {name: reliability_table(y, pv, n_bins)
+                             for name, pv in probs.items() if not name.endswith("_apparent")}
     return report, final, probs
 
 
-def plot_reliability(report: dict, probs: dict[str, np.ndarray], path: Path, method: str = "isotonic") -> None:
-    """Reliability curve (raw vs cross-fitted calibrated OOF) with a histogram of predictions."""
+def plot_reliability(report: dict, probs: dict[str, np.ndarray], path: Path, method: str = "isotonic",
+                     title: str = "Reliability (5-fold OOF, train only)") -> None:
+    """Reliability curve (raw vs one cross-fitted calibrator, or raw only) with a histogram of predictions."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
     fig, (ax, axh) = plt.subplots(2, 1, figsize=(6, 6.5), sharex=True, gridspec_kw={"height_ratios": [3, 1]})
-    styles = {"raw_oof": ("Uncalibrated OOF", "o"),
-              f"{method}_crossfit": (f"{method.capitalize()} (cross-fitted)", "s")}
+    styles = {"raw_oof": ("Model probability", "o")}
+    if f"{method}_crossfit" in report["reliability"]:
+        styles[f"{method}_crossfit"] = (f"{method.capitalize()} (cross-fitted)", "s")
     bins = np.linspace(0, max(float(np.max(probs[n])) for n in styles), 51)
     for name, (label, marker) in styles.items():
         rel = report["reliability"][name]
@@ -171,7 +175,7 @@ def plot_reliability(report: dict, probs: dict[str, np.ndarray], path: Path, met
     lim = bins[-1]
     ax.plot([0, lim], [0, lim], ls="--", c="grey", lw=1, label="Perfect calibration")
     ax.set_ylabel("Observed diabetes rate")
-    ax.set_title("Reliability (5-fold OOF, train only)")
+    ax.set_title(title)
     ax.legend(fontsize=8)
     axh.set_xlabel("Predicted probability")
     axh.set_ylabel("Rows")
