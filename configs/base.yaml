@@ -11,6 +11,7 @@ paths:  # relative to the data root
   figures_dir: ../reports/figures
   cleaning_funnel: ../reports/metrics/cleaning_funnel_train.json
   lr_sanity: ../reports/metrics/lr_sanity_train_cv.json
+  metrics_dir: ../reports/metrics
 expected_rows: 457670
 id_columns: [_STATE, SEQNO]  # SEQNO alone repeats across states
 required_columns: [SEQNO, _PSU, _LLCPWT, DIABETE4, _BMI5, _AGEG5YR, SEXVAR, _INCOMG1, PHYSHLTH]
@@ -45,6 +46,13 @@ plausibility:  # applied after decoding (decoded units); violations -> NaN, coun
     DRNK3GE5: [0, 30]    # binge occasions in 30 days
   bmi: [12, 100]         # kg/m2, [low, high); outside -> BMI NaN
   drinker_zero_drinks: true  # ALCDAY4 > 0 but AVEDRNK4 = 0 -> AVEDRNK4 NaN
+model_selection:  # Day 3, TRAIN only
+  n_splits: 5                  # StratifiedKFold(shuffle=True, random_state=seed), same folds for every model
+  round1_sample: 100000        # stratified subsample for round 1
+  top_k: 3                     # round-1 models promoted to round 2 (full train)
+  n_jobs: 2                    # threads per model (inside each fold)
+  cv_n_jobs: 1                 # folds run in parallel processes; 1 = sequential (local, caps RAM)
+  learning_curve_sizes: [0.05, 0.1, 0.2, 0.4, 0.7, 1.0]  # fractions of each training fold
 lr_sanity:
   auc_leak_threshold: 0.90     # CV ROC-AUC above this -> suspect leakage
   univariate_auc_flag: 0.80    # single feature (or its missingness) above this -> inspect
