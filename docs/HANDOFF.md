@@ -1,0 +1,122 @@
+# Handoff: finishing the project as a portfolio piece
+
+Written 2026-12-15 when work moved from claude.ai chats to Claude Code. Rules for Claude are in `CLAUDE.md`; full
+history in `PROJECT_CONTEXT.md`; decisions in `docs/decision_log.md`. Update the checkboxes below as items close.
+
+## 1. Where things stand
+
+The project was paused on 2026-10-16 after Day 5-6. The repo state was checked on 2026-12-15:
+- Branch `main` at `a7479a6` ("API and front-end finished"), same as `origin/main`; working tree clean.
+- Day 1-4 (data, features, model selection, tuning, one-time test evaluation) and Day 5-6 (API on the real model,
+  frontend, model card, Space export scripts, README) are done and committed.
+- Not done: live deployment, LICENSE, the written report, notebooks 05/06, portfolio polish.
+
+### What exists
+| Area | Where | Notes |
+|---|---|---|
+| Data pipeline | `src/diabetes_risk/{ingestion,preprocessing}` | XPT -> Parquet (SHA-256 manifest), label D1, stratified 80/20 split D3, per-variable missing codes, plausibility rules |
+| Features | `src/diabetes_risk/features` | `RiskFeatureBuilder` (BMI from WEIGHT2/HEIGHT3), linear and tree preprocessors |
+| Model selection | `src/diabetes_risk/modeling` | 7-model zoo, shared 5-fold CV, ablations, Optuna tuning, one-SE rule, freeze, bundle, portable XGBoost wrapper |
+| Evaluation | `src/diabetes_risk/evaluation` | thresholds, one-time test evaluation (bootstrap CIs, baselines, subgroups, SHAP, permutation importance), clinical checks, model card generator |
+| API + frontend | `src/diabetes_risk/api`, `frontend/` | `/health/live`, `/health/ready`, `/model-info`, `POST /predict`; form in BRFSS-native units; disclaimer |
+| Packaging | `Dockerfile`, `Dockerfile.train`, `docker-compose.yml`, `tools.mk` | API image python:3.12-slim, port 7860, UID 1000 |
+| Docs | `README.md`, `docs/model_card.md` (generated), `docs/decision_log.md`, `docs/data_dictionary.md`, `docs/variable_audit.csv` | |
+| Results | `reports/metrics/*.json` (18 files), `reports/figures/*.png` (10 files) | source of every number |
+| Model | `models/champion.joblib` (git-ignored, about 0.4 MB), `models/metadata.json`, `models/display_facts.json` | `xgb_tuned` v1.0.0, raw probabilities (no calibrator) |
+| Tests | `tests/` (10 files) | last runs: local `make test` 433 passed, 2 skipped (2026-10-16); fresh clone in sandbox 440 passed, 4 skipped |
+
+### Headline results (copied from `reports/metrics/test_evaluation.json`; re-check before publishing)
+Test set: 90,649 rows, 13,162 positives, prevalence 0.1452. Used once (2026-10-16T15:19Z).
+
+| Model | PR-AUC (95% CI) | ROC-AUC | Brier |
+|---|---|---|---|
+| Champion (tuned XGBoost) | 0.4204 (0.4116-0.4298) | 0.8135 | 0.1022 |
+| LR, all inputs | 0.3961 (0.3873-0.4048) | 0.8037 | 0.1045 |
+| LR, age + BMI + sex | 0.2920 (0.2852-0.2989) | 0.7356 | 0.1140 |
+| Dummy (prevalence) | 0.1452 | 0.5000 | 0.1241 |
+
+CV reference (train, 5-fold): PR-AUC 0.4175, ROC-AUC 0.8127, Brier 0.1024. Calibration slope 1.029, CITL 0.0003.
+Screening threshold 0.137: sensitivity 0.80, specificity 0.67, PPV 0.29, 40% flagged.
+High-specificity threshold 0.305: sensitivity 0.44, specificity 0.90, PPV 0.43.
+Fairness finding (kept as a stated limitation, D7 unchanged): risk under-predicted for Black non-Hispanic, Other race
+non-Hispanic and Hispanic respondents; low sensitivity at age 18-34 with one global threshold.
+
+## 2. Things to know before touching anything
+
+- **Test set is spent.** No new test evaluation, no tuning or threshold change based on it. See `CLAUDE.md` "Hard rules".
+- **Bundle hash:** `test_evaluation.json` records the pre-reserialization hash `795f5d71…`; the current bundle is the
+  reserialized one (`cc50be4a…`, identical predictions). `ModelService` accepts both. Reason: a Linux-pickled XGBoost
+  model failed to load on Windows, fixed by `PortableXGBClassifier` + `make -f tools.mk reserialize`.
+- **Environments differ:** Docker/pins = Python 3.12, pandas 3.0.6, numpy 2.5.3, scikit-learn 1.9.1, xgboost 3.4.1.
+  Colab used Python 3.13 / pandas 2.2.3 for Day 3-4a search. The local `.venv` is Python 3.14. Docker is the reference.
+- **Local data present:** `data/interim/brfss2024_raw.parquet`, `data/interim/oof/`, `data/processed/` (train/test).
+  Raw XPT and the master copies are on Google Drive.
+- **Makefile vs tools.mk:** the old chat tool could not write `Makefile`, so extra targets live in `tools.mk`.
+  Claude Code can edit it; adding `include tools.mk` to `Makefile` is optional (ask first).
+- **Empty files:** `notebooks/05_evaluation_explainability.ipynb` and `notebooks/06_monitoring.ipynb` are 0-byte files
+  tracked in git (invalid JSON; GitHub shows an error for them).
+- **Secrets:** a pattern scan of the full git history on 2026-12-15 found no GitHub, Hugging Face or AWS token strings.
+  Colab tokens were entered with `getpass` and never stored.
+- **Hugging Face:** the course submission used a placeholder *Static* Space because Docker/Gradio Spaces were shown
+  as paid on the user's account. Hugging Face's docs (checked 2026-12-15) now say that Spaces running on compute
+  (Gradio or Docker) need a paid plan, and only Static Spaces are free. So `make -f tools.mk space-export` (Docker Space)
+  cannot be used for free.
+
+## 3. To-do for the portfolio (suggested order)
+
+Items marked **[ask]** need the user's decision before any work.
+
+### P0: confirm the current state still works
+- [ ] `make test` locally; `docker compose up --build`, then `make -f tools.mk smoke`; open http://127.0.0.1:7860 and try the form.
+      (Not recorded as done after the Day 5-6 changes; the Docker build could not be checked in the chat sandbox.)
+- [ ] `make -f tools.mk verify` (tests + model-card freshness + bundle load in the API image).
+- [ ] Take 2-3 screenshots of the form and a result for the README.
+
+### P1: deployment **[ask]**
+Pick one route; all must stay free:
+- **A. Free Docker host + Static Space as landing page.** Keep the existing static Space link; it links to the live API
+  on a free container host. Candidates must be checked for a current free tier with no card required (free tiers
+  change often). Expect cold starts.
+- **B. Fully static demo (no server).** Run the model in the browser so it can live on the free Static Space or GitHub
+  Pages: either export the XGBoost booster to JSON and port decoding + BMI + feature building to JS, or use Pyodide.
+  Needs a parity test vs Python `predict_proba` on many rows (same idea as the round-trip test). Most work, but no
+  hosting cost or cold start, and a good engineering story.
+- **C. No live demo.** README with screenshots/GIF and "run it locally with one `docker compose up`".
+- After the choice: update `README.md` "Deploy" and `docs/space_README.md` (or replace it), add the demo link to README.
+
+### P1: make it presentable on GitHub
+- [ ] **[ask]** LICENSE: MIT was suggested in October, not confirmed. Add `LICENSE` and `license:` in the Space front matter.
+- [ ] **[ask]** Make the GitHub repo public. Before that: check notebook outputs in `01_eda.ipynb` and
+      `04_training_tuning.ipynb` (largest files) for personal paths or anything private.
+- [ ] **[ask]** Bundle availability for visitors: commit `models/champion.joblib` (0.4 MB) or attach it to a GitHub
+      Release, so a fresh clone can run the API. Today a fresh clone starts in "not ready" mode.
+- [ ] **[ask]** Notebooks 05/06: fill 05 with a read-only walkthrough of the saved results (load JSON, show figures;
+      no new test run) and delete 06 or turn it into the stretch item below.
+- [ ] README rewrite for a portfolio reader: problem, approach, results table (generated from JSON, not typed by hand),
+      screenshots, architecture diagram, limitations, "what I would do next". Keep the medical disclaimer at the top.
+- [ ] Optional: GitHub Actions running `pytest` on push (free for public repos; data/bundle tests skip).
+
+### P2: written report / case study **[ask about format]**
+- The course template is `Report-Sample.pdf` in the claude.ai Project (not in the repo): 1 Intro, 2 EDA,
+  3 Experimental Design, 4 Predictive Modelling, 5 Evaluation + 5.7 Deployment, 6 Conclusion, 7 References, appendices.
+  For a portfolio this could instead be a shorter case study (`docs/report.md` or a blog-style page). Copy the PDF into
+  `docs/` if the template is still wanted.
+- Every number from JSON; `[MISSING: ...]` when absent; limitations list is in `PROJECT_CONTEXT.md`
+  ("Known limitations to state in the report").
+- Suggestion: a short "How this was built" note (AI-assisted development; design decisions and their reasons in the
+  decision log). Reviewers often ask, and the user should be able to explain every decision in the log.
+
+### P3: optional upgrades (only if time allows; each is a new experiment, log it first)
+- External validation on BRFSS 2025 (D2 stretch): same frozen model, new year, different state mix. Check the 2025
+  codebook for renamed/removed variables first. This is a valid evaluation because 2025 is new data, not the old test set.
+- PSI drift report between 2024 train and 2025 (`notebooks/06_monitoring.ipynb` was reserved for this).
+- Subgroup-specific threshold analysis as a discussion item (not deployed without a new decision).
+
+## 4. Open questions left from the course chats
+Comprehension questions the user had not answered (useful for interviews): 2 from Day 1 and 3 from Day 5-6. Their
+text is in the claude.ai chats, not here; Claude Code can ask fresh ones on PR-AUC vs ROC-AUC, the one-SE rule,
+why no calibrator was shipped, threshold choice and the fairness gap.
+
+## 5. Suggested first message in Claude Code
+> Read CLAUDE.md and docs/HANDOFF.md. Then run the P0 checks with me (tell me the PowerShell commands to run where
+> Docker is needed), and after that ask me the [ask] decisions in P1 one by one before changing anything.
