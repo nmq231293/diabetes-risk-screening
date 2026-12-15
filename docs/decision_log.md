@@ -155,3 +155,10 @@ No change to D1-D8, the model, the thresholds or the bands; the test set was not
 - Fresh clone: `tests/test_day4b.py::test_real_bundle_passes_clinical_checks` failed when the bundle existed but processed/train.parquet did not; skipif now also requires the parquet. Fresh clone check (`scripts/fresh_clone_check.py`) in the sandbox: 440 passed, 4 skipped, 0 failed (data and joblib absent).
 - New in tools.mk (Makefile is write-protected for Claude): smoke, model-card, space-export, fresh-clone, verify. README.md and docs/model_card.md written; the model card is generated and a test fails if the committed card or facts are stale.
 - Not verified here: `docker compose up --build` and the Docker image build (Docker Hub is not reachable from Claude's sandbox); the equivalent Python 3.12 environment with the exact pins loads the real bundle with no warnings and passes scripts/smoke_api.py.
+
+## 2026-12-15: Deployment route (user decision)
+
+- Decided: route B, a fully static demo that runs the frozen model in the browser. Rejected: A (free container host: cold starts, free terms can change, needs a host account) and C (no live demo).
+- Reason: free, no server to wake or maintain, and answers never leave the visitor's device. Cost: a second implementation of the prediction path in JavaScript.
+- Safeguard: the browser version must match Python `predict_proba` on training rows before it is published. The test set is not used for this.
+- No change to D1-D8, the model, the features, the thresholds or the bands. FastAPI + Docker remain the reference implementation. The Hugging Face Docker Space plan of 2026-10-16 is superseded.

@@ -86,8 +86,14 @@ Found during P0 (no code changed yet):
 - [ ] `make -f tools.mk verify` uses POSIX shell `if [ -f ... ]` and fails in PowerShell, where `sh` is not on PATH.
 - Note: `python` on PATH is 3.15 without the project packages; activate `.venv` before `make test`.
 
-### P1: deployment **[ask]**
-Pick one route; all must stay free:
+### P1: deployment (decided 2026-12-15: route B, not built yet)
+The user chose B. FastAPI + Docker stay in the repo as the reference version. Work items:
+- [ ] Export the frozen booster and preprocessing metadata for the browser (no refit, same model version).
+- [ ] Port decoding, plausibility rules, BMI and feature order to JS; run the trees in JS.
+- [ ] Parity test JS vs Python `predict_proba` on train rows (not the test set).
+- [ ] Choose the host (free Static Space or GitHub Pages) and ask before publishing.
+
+Options considered; all had to stay free:
 - **A. Free Docker host + Static Space as landing page.** Keep the existing static Space link; it links to the live API
   on a free container host. Candidates must be checked for a current free tier with no card required (free tiers
   change often). Expect cold starts.
@@ -102,6 +108,9 @@ Pick one route; all must stay free:
 - [ ] **[ask]** LICENSE: MIT was suggested in October, not confirmed. Add `LICENSE` and `license:` in the Space front matter.
 - [ ] **[ask]** Make the GitHub repo public. Before that: check notebook outputs in `01_eda.ipynb` and
       `04_training_tuning.ipynb` (largest files) for personal paths or anything private.
+      Scan of the tracked files on 2026-12-15: no tokens, email addresses or personal local paths; notebooks read Colab tokens
+      with `getpass` and only show generic Drive paths. To decide first: every commit carries the author's personal
+      email, and `CLAUDE.md` describes the user ("About the user").
 - [ ] **[ask]** Bundle availability for visitors: commit `models/champion.joblib` (0.4 MB) or attach it to a GitHub
       Release, so a fresh clone can run the API. Today a fresh clone starts in "not ready" mode.
 - [ ] **[ask]** Notebooks 05/06: fill 05 with a read-only walkthrough of the saved results (load JSON, show figures;
