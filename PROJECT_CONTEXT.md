@@ -2,7 +2,7 @@
 I'm a medical doctor studying Machine Learning.
 
 ## Project summary
-Diabetes risk screening from CDC BRFSS 2024 (raw XPT, 457,670 rows, 301 columns; the codebook lists 297 variables, see "Data facts"). Binary classification, calibrated probability + risk band, FastAPI + static frontend, Docker, Hugging Face Space. Course capstone (classical ML, no deep learning). Full plan lives in the 7-day schedule doc; this file is the short version.
+Diabetes risk screening from CDC BRFSS 2024 (raw XPT, 457,670 rows, 301 columns; the codebook lists 297 variables, see "Data facts"). Binary classification, calibrated probability + risk band, FastAPI + static frontend, Docker, browser-only demo on GitHub Pages. Course capstone (classical ML, no deep learning). Full plan lives in the 7-day schedule doc; this file is the short version.
 Abbreviation: LR = Logistic Regression (classifier), not linear regression.
 
 ## Data facts (verified 2026-10-11 against the real files)

@@ -58,7 +58,7 @@ make -f tools.mk smoke             # smoke-test the running API
 make -f tools.mk model-card        # regenerate docs/model_card.md + models/display_facts.json from JSON
 make -f tools.mk verify            # tests + model-card freshness + bundle load in the API image
 make -f tools.mk fresh-clone       # tests in a clean clone
-make -f tools.mk space-export      # build/space/ for a Hugging Face Docker Space
+make -f tools.mk static-demo       # build/static/: the browser-only demo
 ```
 
 ## Workflow

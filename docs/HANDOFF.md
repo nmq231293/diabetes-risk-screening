@@ -63,8 +63,8 @@ a clean `python:3.12-slim` container: 464 passed, 4 skipped.
   Colab tokens were entered with `getpass` and never stored.
 - **Hugging Face:** the course submission used a placeholder *Static* Space because Docker/Gradio Spaces were shown
   as paid on the user's account. Hugging Face's docs (checked 2026-12-15) now say that Spaces running on compute
-  (Gradio or Docker) need a paid plan, and only Static Spaces are free. So `make -f tools.mk space-export` (Docker Space)
-  cannot be used for free.
+  (Gradio or Docker) need a paid plan, and only Static Spaces are free. The Docker
+  Space export was therefore removed on 2026-12-15 (it is still in the git history).
 
 ## 3. To-do for the portfolio (suggested order)
 
@@ -91,8 +91,7 @@ FastAPI + Docker stay in the repo as the reference version.
       (train rows, invented and broken forms; no mismatch in bands, cut-offs or rejected fields).
 - [ ] Publish on GitHub Pages (decided 2026-12-15). The `demo` job in `.github/workflows/tests.yml` deploys after the tests
       pass, once the repo is public and Settings > Pages > Source is "GitHub Actions". README already links to it.
-- [ ] **[ask]** Remove `scripts/export_space.py` and `docs/space_README.md`: they build the Docker Space that is no longer
-      planned (needs the user's OK).
+- [x] Removed `scripts/export_space.py`, `docs/space_README.md` and the `space-export` target (user's OK, 2026-12-15).
 
 Options considered; all had to stay free:
 - **A. Free Docker host + Static Space as landing page.** Keep the existing static Space link; it links to the live API
@@ -103,10 +102,9 @@ Options considered; all had to stay free:
   Needs a parity test vs Python `predict_proba` on many rows (same idea as the round-trip test). Most work, but no
   hosting cost or cold start, and a good engineering story.
 - **C. No live demo.** README with screenshots/GIF and "run it locally with one `docker compose up`".
-- After the choice: update `README.md` "Deploy" and `docs/space_README.md` (or replace it), add the demo link to README.
 
 ### P1: make it presentable on GitHub
-- [x] LICENSE: MIT, `Copyright (c) 2026 Quan Nguyen` (decided 2026-12-15). `LICENSE` and the Space front matter are done.
+- [x] LICENSE: MIT, `Copyright (c) 2026 Quan Nguyen` (decided 2026-12-15). `LICENSE` is done.
 - [ ] Make the GitHub repo public (decided 2026-12-15: yes, as the last step, after the demo and README are ready).
       Done 2026-12-15, locally: full backup (git bundle next to the project folder, restore tested); author email replaced
       and old personal section of `CLAUDE.md` dropped in all commits; final files identical to the backup.

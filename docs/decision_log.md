@@ -222,3 +222,7 @@ Numbers from reports/metrics/decision_curve_oof.json; protocol above, followed w
 ## 2026-12-15: New repository instead of a force-push
 
 - Changed from the plan above: GitHub's documentation says commits replaced by a force-push can still be opened by hash, so the old author email could stay visible after going public. The cleaned history goes to a new, empty repository with the original name; the old one is renamed and stays private.
+
+## 2026-12-15: Docker Space export removed (user decision)
+
+- `scripts/export_space.py`, `docs/space_README.md` and the `space-export` target are deleted: they only served the superseded Hugging Face Docker Space plan. FastAPI + Docker stay as the reference version. No change to the model.
