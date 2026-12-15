@@ -105,6 +105,9 @@ Options considered; all had to stay free:
   hosting cost or cold start, and a good engineering story.
 - **C. No live demo.** README with screenshots/GIF and "run it locally with one `docker compose up`".
 
+- [x] Demo page in English, Vietnamese and Chinese, with six one-click sample people (2026-12-15).
+- [ ] Translations read by a fluent speaker: Vietnamese, Chinese (`frontend/languages.js`).
+
 ### P1: make it presentable on GitHub
 - [x] LICENSE: MIT, `Copyright (c) 2026 Quan Nguyen` (decided 2026-12-15). `LICENSE` is done.
 - [x] GitHub repo public since 2026-12-15 (new repo with the cleaned history; the old one stays private).

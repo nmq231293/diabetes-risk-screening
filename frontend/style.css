@@ -57,6 +57,15 @@ h2:focus { outline: none; }
 .band .button.ghost { background: transparent; border-color: var(--band-muted); color: var(--band-ink); }
 .quiet { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 
+/* Language switch */
+.hero { padding-top: 18px; }
+.langs { display: flex; justify-content: flex-end; gap: 4px; margin-bottom: clamp(24px, 4vw, 52px); }
+.langs button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--band-muted); font: inherit; cursor: pointer; }
+.langs button:hover { color: var(--band-ink); }
+.langs button[aria-pressed="true"] { background: var(--band-line); color: var(--band-ink); font-weight: 600; }
+:lang(zh) { font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", system-ui, sans-serif; }
+:lang(zh) :is(h1, h2, h3) { letter-spacing: 0; line-height: 1.3; }
+
 /* Hero */
 .intro { margin-top: 18px; max-width: 34em; font-size: 1.15rem; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0; }
@@ -67,6 +76,17 @@ h2:focus { outline: none; }
 .crowd figcaption strong { color: var(--case); font-weight: 650; }
 .person { fill: var(--person); transition: fill 0.35s ease calc(var(--i) * 14ms); }
 .person.case { fill: var(--case); }
+
+/* Sample people */
+.samples { padding-top: clamp(36px, 5vw, 64px); }
+.samples .lead { margin: 10px 0 24px; max-width: 46em; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.cards button { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; border: 1.5px solid var(--line); border-radius: 10px;
+  background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; transition: border-color 0.12s, background 0.12s; }
+.cards button span { color: var(--muted); font-size: 0.94rem; }
+.cards button:hover:not(:disabled) { border-color: var(--accent); background: var(--soft); }
+.cards button[aria-pressed="true"] { border-color: var(--accent); background: var(--soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.cards button:disabled { opacity: 0.6; cursor: default; }
 
 /* Form */
 .status { margin-top: 24px; color: var(--error); font-weight: 600; }
@@ -84,10 +104,6 @@ h2:focus { outline: none; }
 .rail [aria-current] .dot { border-color: var(--accent); }
 .rail .done .dot { border-color: var(--accent); background: var(--accent); }
 .rail .done .dot::after { content: ""; display: block; width: 4px; height: 8px; margin: 1px 0 0 4.5px; border: solid var(--on-accent); border-width: 0 2px 2px 0; rotate: 45deg; }
-.examples { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 0.94rem; }
-.examples > div { display: grid; gap: 8px; margin-top: 10px; }
-.examples button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
-.examples button:hover:not(:disabled) { border-color: var(--accent); }
 
 .step:not(.on) { display: none; }
 .step .lead { margin: 8px 0 28px; }
@@ -127,7 +143,7 @@ input[type="number"]:hover, select:hover { border-color: var(--accent); }
 
 /* Result */
 .result h2 { font-weight: 550; font-size: 1.25rem; color: var(--band-muted); }
-.figure { margin: 6px 0 4px; font-size: clamp(4.2rem, 12vw, 7.5rem); line-height: 1; font-weight: 650; letter-spacing: -0.045em; }
+.figure { margin: 6px 0 16px; font-size: clamp(4.2rem, 12vw, 7.5rem); line-height: 1; font-weight: 650; letter-spacing: -0.045em; }
 .result .meaning { max-width: 32em; font-size: 1.1rem; }
 .result .note { margin-top: 12px; max-width: 40em; color: var(--band-muted); font-size: 0.94rem; }
 .scale { margin-top: clamp(32px, 5vw, 56px); }
@@ -190,13 +206,11 @@ footer { padding-block: 28px 40px; border-top: 1px solid var(--line); color: var
 @media (max-width: 860px) {
   .split, .form-area, .panels { grid-template-columns: minmax(0, 1fr); }
   .form-area { row-gap: 18px; }
-  .rail { display: contents; } /* progress above the form, examples below it */
+  .rail { display: contents; } /* progress above the form */
   .rail ol { position: relative; display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 18px; }
   .rail li { flex: none; }
   .rail ol button { white-space: nowrap; }
   .meter { margin: 0; }
-  .examples { order: 1; }
-  .examples > div { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
 }
 @media (max-width: 560px) {
   .q.line { grid-template-columns: minmax(0, 1fr); }

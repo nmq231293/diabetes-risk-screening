@@ -7,7 +7,7 @@ const backend = window.diabetesBackend || {
     const ready = await fetch("health/ready");
     if (!ready.ok) {
       const body = await ready.json().catch(() => ({}));
-      throw new Error(`The model is not loaded, so no estimate can be made yet. ${body.reason || ""}`);
+      throw Object.assign(new Error("The model is not loaded, so no estimate can be made yet."), { reason: body.reason });
     }
     return (await fetch("model-info")).json();
   },
@@ -29,50 +29,23 @@ const resultBox = $("result");
 let info = null; // /model-info
 let facts = null; // evaluation_facts from /model-info (test-set numbers), or null
 let current = 0;
-let example = ""; // name of the invented person on screen, "" for the visitor's own answers
+let sample = null; // the invented person on screen, null for the visitor's own answers
+let shown = null; // the response on screen
+let issues = null; // the problems on screen
+let loadError = null;
 
 // User-facing names for the two frozen cut-offs and the risk bands (keys come from the model bundle).
 const CUTOFF_LABELS = { screening: "Screening level", high_specificity: "High-confidence level" };
 const BAND_LABELS = { low: "Low", moderate: "Moderate", high: "High", very_high: "Very high" };
-const label = (map, key) => map[key] || key.replace(/_/g, " ");
-const people = (n) => n.toLocaleString("en-US");
+const label = (map, key) => (map[key] ? t(map[key]) : key.replace(/_/g, " "));
 
 // "about N in 100"; never "about 0" for small values.
 function inHundred(p) {
-  if (p < 0.005) return "fewer than 1 in 100";
-  if (p > 0.995) return "more than 99 in 100";
-  return `about ${Math.round(p * 100)} in 100`;
+  if (p < 0.005) return t("fewer than 1 in 100");
+  if (p > 0.995) return t("more than 99 in 100");
+  return t("about {n} in 100", { n: Math.round(p * 100) });
 }
-
-// ---------- invented people ----------
-
-const ALL_NO = Object.fromEntries([
-  "heart_attack", "coronary_heart_disease", "stroke", "asthma", "copd", "depression", "kidney_disease", "arthritis",
-  "difficulty_concentrating", "difficulty_walking", "difficulty_dressing", "difficulty_errands",
-].map((f) => [f, "no"]));
-const BASE = {
-  ...ALL_NO, exercise_past_month: "yes", physical_unwell_days: 0, mental_unwell_days: 0, teeth_removed: "none",
-  marital_status: "married", education: "college_graduate", home_ownership: "own", employment: "employed",
-  smoking_status: "never", smokeless_tobacco: "not_at_all", e_cigarettes: "never", alcohol_frequency: "none",
-};
-const EXAMPLES = [
-  ["Woman, 25, in excellent health", {
-    ...BASE, age: 25, sex: "female", weight_unit: "kg", weight: 58, height_unit: "cm", height_cm: 165,
-    general_health: "excellent", income: "75k_100k", alcohol_frequency: "per_month", alcohol_days: 3,
-    drinks_per_occasion: 2, binge_occasions: 0,
-  }],
-  ["Man, 52, with obesity, in fair health", {
-    ...BASE, age: 52, sex: "male", weight_unit: "kg", weight: 102, height_unit: "cm", height_cm: 175,
-    general_health: "fair", physical_unwell_days: 5, exercise_past_month: "no", arthritis: "yes",
-    smoking_status: "former", income: "35k_50k",
-  }],
-  ["Man, 72, heart and kidney disease", {
-    ...BASE, age: 72, sex: "male", weight_unit: "lb", weight: 230, height_unit: "ft_in", height_ft: 5, height_in: 8,
-    general_health: "poor", physical_unwell_days: 15, exercise_past_month: "no", kidney_disease: "yes",
-    heart_attack: "yes", coronary_heart_disease: "yes", difficulty_walking: "yes", employment: "retired",
-    income: "15k_20k", smoking_status: "former", teeth_removed: "6_or_more",
-  }],
-];
+const strongRate = (rate) => el("strong", lang === "zh" ? rate : `${rate[0].toUpperCase()}${rate.slice(1)}`);
 
 function fillForm(data) {
   form.reset();
@@ -143,8 +116,7 @@ function refresh() {
   const data = collect();
   const all = questions();
   const done = all.filter((q) => isAnswered(q, data)).length;
-  $("answered").textContent = done;
-  $("total").textContent = all.length;
+  $("count").replaceChildren(...parts("{done} of {total} answered", { done: el("strong", done), total: all.length }));
   $("meter").style.width = `${all.length ? (done / all.length) * 100 : 0}%`;
   const used = usedSteps();
   $("submit").hidden = current !== used.length - 1 && done < all.length; // once complete, estimate from any step
@@ -152,13 +124,12 @@ function refresh() {
     const qs = questions(used[i]);
     const complete = qs.length > 0 && qs.every((q) => isAnswered(q, data));
     item.firstChild.classList.toggle("done", complete);
-    item.firstChild.lastChild.textContent = complete ? " (complete)" : "";
+    item.firstChild.lastChild.textContent = complete ? t(" (complete)") : "";
   });
   const bmi = bmiOf(data);
   $("bmi").hidden = bmi === null;
   if (bmi !== null) {
-    const value = el("strong", bmi.toFixed(1));
-    $("bmi").replaceChildren("Body mass index: ", value, " kg/m², worked out from your height and weight the way the model does it.");
+    $("bmi").replaceChildren(...parts("Body mass index: {bmi} kg/m², worked out from your height and weight the way the model does it.", { bmi: el("strong", decimals(bmi, 1)) }));
   }
 }
 
@@ -196,21 +167,39 @@ function buildStepList() {
 // ---------- errors ----------
 
 function clearErrors() {
+  issues = null;
   $("errors").hidden = true;
   $("errors").replaceChildren();
   form.querySelectorAll(".q-error").forEach((n) => n.remove());
   form.querySelectorAll(".invalid").forEach((n) => n.classList.remove("invalid"));
 }
 
+// Messages from the model arrive in English; other languages say which answer to check instead.
+const FIELD_HELP = {
+  weight: "Please check the weight and its unit.",
+  height_cm: "Please check the height and its unit.",
+  height_ft: "Please check the height and its unit.",
+  height_in: "Please check the height and its unit.",
+  alcohol_days: "Enter 1 to 7 days per week, or 1 to 30 days per month.",
+};
+function explain(item, field) {
+  const msg = String(item.msg).replace(/^Value error,\s*/, ""); // Pydantic prefix, not meant for users
+  if (msg in TEXT) return t(msg, item.values);
+  if (lang === "en") return msg;
+  if (msg.includes("BMI")) return t("Weight and height together give an unlikely body mass index. Please check both.");
+  return t(FIELD_HELP[field] || (field ? "Please check this answer." : "The estimate could not be computed. Please try again."));
+}
+
 // Show each message beside its question and open the first step that has one.
-function showErrors(detail) {
+function showErrors(detail, move = true) {
   clearErrors();
+  issues = detail;
   const items = Array.isArray(detail) ? detail : [{ loc: [], msg: String(detail) }];
   const general = [];
   let first = null;
   for (const item of items) {
     const field = (item.loc || []).find((p) => p !== "body" && form.elements[p]);
-    const msg = String(item.msg).replace(/^Value error,\s*/, ""); // Pydantic prefix, not meant for users
+    const msg = explain(item, field);
     const input = field && form.elements[field];
     const box = input && (input.length && !input.tagName ? input[0] : input).closest("[data-field]");
     if (!box) { general.push(msg); continue; }
@@ -221,12 +210,12 @@ function showErrors(detail) {
   if (general.length) {
     const list = el("ul");
     general.forEach((m) => list.append(el("li", m)));
-    $("errors").replaceChildren(el("p", "Please check your answers:"), list);
+    $("errors").replaceChildren(el("p", t("Please check your answers:")), list);
   } else {
-    $("errors").replaceChildren(el("p", items.length === 1 ? "One question still needs attention." : `${items.length} questions still need attention.`));
+    $("errors").replaceChildren(el("p", items.length === 1 ? t("One question still needs attention.") : t("{n} questions still need attention.", { n: items.length })));
   }
   $("errors").hidden = false;
-  if (first) {
+  if (first && move) {
     showStep(usedSteps().indexOf(first.closest(".step")), false);
     const target = first.querySelector("input:not(:disabled), select");
     first.scrollIntoView({ block: "center" });
@@ -237,14 +226,21 @@ function showErrors(detail) {
 // Questions without an answer, and numbers outside the range of their input.
 function missingIn(root) {
   const data = collect();
-  const issues = questions(root).filter((q) => !isAnswered(q, data))
-    .map((q) => ({ loc: ["body", q.dataset.field], msg: "Please answer this question (choose \"Don't know\" if unsure)." }));
+  const canSkip = (q) => q.querySelector("[value=unknown], [data-unknown-for]");
+  const found = questions(root).filter((q) => !isAnswered(q, data)).map((q) => ({
+    loc: ["body", q.dataset.field],
+    msg: canSkip(q) ? "Please answer this question (choose \"Don't know\" if unsure)." : "Please answer this question.",
+  }));
   for (const i of root.querySelectorAll("input[type=number]")) {
     if (isShown(i) && i.value !== "" && !i.validity.valid) {
-      issues.push({ loc: ["body", i.name], msg: `Enter ${i.step === "1" ? "a whole number" : "a number"} from ${i.min} to ${i.max}.` });
+      found.push({
+        loc: ["body", i.name],
+        msg: i.step === "1" ? "Enter a whole number from {min} to {max}." : "Enter a number from {min} to {max}.",
+        values: { min: i.min, max: i.max },
+      });
     }
   }
-  return issues;
+  return found;
 }
 
 // ---------- result ----------
@@ -262,33 +258,42 @@ function levelCard(name, threshold, reached) {
   const op = facts && facts.operating_points[name];
   const card = el("div");
   const title = el("h3", label(CUTOFF_LABELS, name));
-  title.append(el("span", `${pct(threshold)} or more`));
-  card.append(title, el("p", reached ? "✓ This estimate reaches the level." : "– This estimate is below the level.", "verdict"));
+  title.append(el("span", t("{p} or more", { p: pct(threshold) })));
+  card.append(title, el("p", reached ? `✓ ${t("This estimate reaches the level.")}` : `– ${t("This estimate is below the level.")}`, "verdict"));
   if (op) {
-    card.append(el("p", `In the test set it caught ${pct0(op.sensitivity)} of people with diagnosed diabetes and flagged ${pct0(op.flagged_rate)} of everyone. ${pct0(op.ppv)} of those flagged had a diagnosis.`));
+    card.append(el("p", t("In the test set it caught {caught} of people with diagnosed diabetes and flagged {flagged} of everyone. {right} of those flagged had a diagnosis.",
+      { caught: pct0(op.sensitivity), flagged: pct0(op.flagged_rate), right: pct0(op.ppv) })));
   }
   return card;
 }
 
 // Every number shown here comes from the model response or the saved test evaluation.
-function showResult(out) {
+function showResult(out, move = true) {
+  shown = out;
   const p = out.probability;
   const wrap = el("div", undefined, "wrap");
   const split = el("div", undefined, "split");
   const left = el("div");
-  const title = el("h2", example ? `Invented example: ${example}` : "Your estimate");
+  const title = el("h2", sample ? t("Invented person: {name}", { name: t(sample.name) }) : t("Your estimate"));
   title.id = "result-title";
   title.tabIndex = -1;
-  left.append(title, el("p", p < 0.001 ? "<0.1%" : pct(p), "figure"),
-    el("p", `is the estimated probability of having been diagnosed with diabetes, for someone with these answers. Risk band: ${label(BAND_LABELS, out.risk_band.name).toLowerCase()}.`, "meaning"));
+  left.append(title, el("p", p < 0.001 ? `<${pct(0.001)}` : pct(p), "figure"),
+    el("p", t("is the estimated probability of having been diagnosed with diabetes, for someone with these answers. Risk band: {band}.",
+      { band: label(BAND_LABELS, out.risk_band.name).toLowerCase() }), "meaning"));
+  if (sample) left.append(el("p", t(sample.story), "note"));
   if (out.unknown_answers.length) {
-    left.append(el("p", `You answered "don't know" to ${out.unknown_answers.length} question(s), so the estimate uses less information.`, "note"));
+    left.append(el("p", t("You answered \"don't know\" to {n} question(s), so the estimate uses less information.", { n: out.unknown_answers.length }), "note"));
   }
-  const edit = el("button", example ? "Change these answers" : "Change my answers", "button ghost");
+  const edit = el("button", sample ? t("Change these answers") : t("Change my answers"), "button ghost");
   edit.type = "button";
   edit.addEventListener("click", () => showStep(0));
   const actions = el("div", undefined, "actions");
   actions.append(edit);
+  if (sample) {
+    const other = el("a", t("Try another person"), "button ghost");
+    other.href = "#samples";
+    actions.append(other);
+  }
   left.append(actions);
   split.append(left);
 
@@ -298,25 +303,28 @@ function showResult(out) {
     const field = el("div");
     const caption = el("figcaption");
     const rate = inHundred(group.observed);
-    caption.append(`${people(group.n)} people in the test set had ${group.outside ? "the closest" : "similar"} estimates (${pct(group.lo)} to ${pct(group.hi)}). `,
-      el("strong", `${rate[0].toUpperCase()}${rate.slice(1)}`), " of them reported a diabetes diagnosis.");
+    const about = { n: people(group.n), lo: pct(group.lo), hi: pct(group.hi) };
+    caption.append(group.outside ? t("{n} people in the test set had the closest estimates ({lo} to {hi}).", about)
+      : t("{n} people in the test set had similar estimates ({lo} to {hi}).", about), " ",
+    ...parts("{rate} of them reported a diabetes diagnosis.", { rate: strongRate(rate) }));
     if (Math.abs(group.mean_pred - p) > 0.05) {
-      caption.append(` Their average estimate was ${pct0(group.mean_pred)}, so this group only partly describes an estimate of ${pct0(p)}.`);
+      caption.append(" ", t("Their average estimate was {mean}, so this group only partly describes an estimate of {p}.", { mean: pct0(group.mean_pred), p: pct0(p) }));
     }
     figure.append(field, caption);
     split.append(figure);
-    peopleField(field)(Math.round(group.observed * 100), `${rate} people highlighted`);
+    peopleField(field)(Math.round(group.observed * 100), t("{rate} people highlighted", { rate }));
   }
 
   const levels = el("div", undefined, "levels");
   for (const [name, t] of Object.entries(out.thresholds)) levels.append(levelCard(name, t, out.flagged[name]));
   wrap.append(split, riskScale(p, info.risk_bands, (n) => label(BAND_LABELS, n)),
-    el("p", "The four bands are drawn at equal width so the low end stays readable.", "note"), levels);
+    el("p", t("The four bands are drawn at equal width so the low end stays readable."), "note"), levels);
   const limit = limitationText();
   if (limit) wrap.append(el("p", limit, "note"));
-  wrap.append(el("p", out.disclaimer, "disclaimer"));
+  wrap.append(el("p", t(out.disclaimer), "disclaimer"));
   resultBox.replaceChildren(wrap);
   resultBox.hidden = false;
+  if (!move) return;
   title.focus({ preventScroll: true });
   resultBox.scrollIntoView({ block: "start" });
 }
@@ -326,16 +334,21 @@ function limitationText() {
   const lim = facts && facts.limitations;
   if (!lim) return "";
   const bits = [];
-  const groups = (lim.under_prediction || []).map((g) => g.group);
-  if (groups.length) bits.push(`the model predicted lower risk than was observed for some groups (${groups.join(", ")})`);
+  const groups = (lim.under_prediction || []).map((g) => t(g.group));
+  if (groups.length) bits.push(t("Known limits: on average the estimates were too low for some groups ({groups}).", { groups: groups.join(LANGUAGES[lang].list) }));
   const low = lim.low_sensitivity;
-  if (low) bits.push(`it is less sensitive at ages ${low.group} (the screening level caught ${pct0(low.sensitivity)} of diagnosed people in that age group)`);
-  return bits.length ? `Known limits: ${bits.join("; and ")}.` : "";
+  if (low) bits.push(t("The screening level is less sensitive at ages {ages}: it caught {caught} of diagnosed people in that age group.", { ages: low.group, caught: pct0(low.sensitivity) }));
+  return bits.join(" ");
+}
+
+function hideResult() {
+  shown = null;
+  resultBox.hidden = true;
 }
 
 async function estimate() {
   clearErrors();
-  resultBox.hidden = true;
+  hideResult();
   const missing = missingIn(form);
   if (missing.length) { showErrors(missing); return; }
   $("submit").disabled = true;
@@ -350,11 +363,30 @@ async function estimate() {
   }
 }
 
-async function runExample(i) {
-  fillForm(EXAMPLES[i][1]);
-  example = EXAMPLES[i][0];
+async function runSample(person) {
+  fillForm(person.answers);
+  sample = person;
+  drawSamples();
   showStep(0, false);
   await estimate();
+}
+
+function drawSamples() {
+  $("sample-cards").replaceChildren(...SAMPLES.map((person) => {
+    const card = el("button");
+    card.type = "button";
+    card.disabled = !info;
+    card.setAttribute("aria-pressed", String(person === sample));
+    card.append(el("strong", t(person.name)), el("span", t(person.story)));
+    card.addEventListener("click", () => runSample(person));
+    return card;
+  }));
+}
+
+// The answers on screen are no longer those of a sample person, and any estimate is out of date.
+function answersChanged() {
+  hideResult();
+  if (sample) { sample = null; drawSamples(); }
 }
 
 // ---------- start ----------
@@ -367,7 +399,7 @@ function applyQuestions(fields) {
 
 function showEvidence() {
   const lim = facts.limitations;
-  $("evidence-lead").textContent = `The finished model was checked once on ${people(facts.test_set.n_rows)} survey respondents it had never seen. On average its estimates were close to what people reported, but not for everyone.`;
+  $("evidence-lead").textContent = t("The finished model was checked once on {n} survey respondents it had never seen. On average its estimates were close to what people reported, but not for everyone.", { n: people(facts.test_set.n_rows) });
   calibrationChart($("calibration"), facts.reliability);
   $("calibration-table").replaceChildren(calibrationTable(facts.reliability));
   $("by-age").replaceChildren(shareBars(lim.sensitivity_by_age.map((g) => ({ name: g.group, value: g.sensitivity }))));
@@ -375,42 +407,51 @@ function showEvidence() {
   $("evidence").hidden = false;
 }
 
-async function init() {
-  const highlight = peopleField($("hero-people"));
-  highlight(0, "100 people");
-  $("privacy").textContent = backend.privacy;
+const heroPeople = peopleField($("hero-people"));
+
+// Everything the scripts write on the page; runs again after a language change and keeps the answers.
+function draw() {
+  $("privacy").textContent = t(backend.privacy);
   buildStepList();
-  showStep(0, false);
-  try {
-    info = await backend.load();
-  } catch (err) {
-    $("status").textContent = err instanceof TypeError ? "Cannot reach the API." : err.message;
+  showStep(current, false);
+  drawSamples();
+  if (loadError) {
+    const text = loadError instanceof TypeError ? "Cannot reach the API." : loadError.message;
+    $("status").textContent = [t(text), loadError.reason].filter(Boolean).join(" ");
     $("status").hidden = false;
-    return;
   }
-  applyQuestions(new Set(info.questions.map((q) => q.field)));
-  buildStepList();
-  showStep(0, false);
-  $("model-line").textContent = `Model: ${info.model_name}, version ${info.version}`;
-  facts = info.evaluation_facts || null;
+  if (!facts) heroPeople(0, t("100 people"));
+  if (info) $("model-line").textContent = t("Model: {name}, version {version}", { name: info.model_name, version: info.version });
   if (facts) {
     const rate = inHundred(facts.test_set.prevalence);
-    highlight(Math.round(facts.test_set.prevalence * 100), `${rate} people highlighted`);
-    const n = el("strong", `${rate[0].toUpperCase()}${rate.slice(1)}`);
-    $("hero-caption").replaceChildren(n, " survey respondents used to test this model reported a diabetes diagnosis.");
+    heroPeople(Math.round(facts.test_set.prevalence * 100), t("{rate} people highlighted", { rate }));
+    $("hero-caption").replaceChildren(...parts("{rate} survey respondents used to test this model reported a diabetes diagnosis.", { rate: strongRate(rate) }));
     if (facts.reliability) showEvidence();
   }
-  $("submit").disabled = false;
-  $("see-example").disabled = false;
-  $("examples").replaceChildren(...EXAMPLES.map(([name], i) => {
-    const button = el("button", name);
-    button.type = "button";
-    button.addEventListener("click", () => runExample(i));
-    return button;
-  }));
+  if (issues) showErrors(issues, false);
+  if (shown) showResult(shown, false);
 }
 
-form.addEventListener("input", () => { example = ""; resultBox.hidden = true; refresh(); }); // never show a stale estimate
+async function init() {
+  useLanguage(preferredLanguage());
+  draw();
+  try {
+    info = await backend.load();
+    facts = info.evaluation_facts || null;
+    applyQuestions(new Set(info.questions.map((q) => q.field)));
+    $("submit").disabled = false;
+  } catch (err) {
+    loadError = err;
+  }
+  draw();
+}
+
+document.querySelectorAll(".langs button").forEach((button) => button.addEventListener("click", () => {
+  useLanguage(button.dataset.lang);
+  rememberLanguage(button.dataset.lang);
+  draw();
+}));
+form.addEventListener("input", () => { answersChanged(); refresh(); }); // never show a stale estimate
 form.addEventListener("change", refresh);
 form.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -420,8 +461,7 @@ form.addEventListener("submit", (event) => {
 });
 form.addEventListener("reset", () => {
   clearErrors();
-  example = "";
-  resultBox.hidden = true;
+  answersChanged();
   setTimeout(refresh, 0);
 });
 form.querySelector("[type=reset]").addEventListener("click", () => setTimeout(() => showStep(0), 0));
@@ -430,7 +470,7 @@ form.querySelectorAll(".rest-no").forEach((button) => button.addEventListener("c
     const radios = form.elements[q.dataset.field];
     if (!radios.value) radios.value = "no";
   }
-  resultBox.hidden = true;
+  answersChanged();
   clearErrors();
   refresh();
 }));
@@ -440,5 +480,4 @@ $("next").addEventListener("click", () => {
   else { clearErrors(); showStep(current + 1); }
 });
 $("back").addEventListener("click", () => { clearErrors(); showStep(current - 1); });
-$("see-example").addEventListener("click", () => runExample(1));
 init();

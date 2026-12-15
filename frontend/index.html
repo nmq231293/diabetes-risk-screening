@@ -13,15 +13,20 @@
 <a class="skip" href="#screening-form">Skip to the questions</a>
 
 <header class="band hero">
+  <div class="wrap langs" role="group" aria-label="Language">
+    <button type="button" data-lang="en" lang="en">English</button>
+    <button type="button" data-lang="vi" lang="vi">Tiếng Việt</button>
+    <button type="button" data-lang="zh" lang="zh-Hans">中文</button>
+  </div>
   <div class="wrap split">
     <div>
       <h1>Diabetes risk screening</h1>
       <p class="intro">Answer the questions a US health survey asks, and a machine-learning model estimates how likely it is that someone with your answers has been diagnosed with diabetes.</p>
       <div class="actions">
-        <a class="button" href="#screening-form">Start the questions</a>
-        <button type="button" class="button ghost" id="see-example" disabled>See an example result</button>
+        <a class="button" href="#samples">Try a sample person</a>
+        <a class="button ghost" href="#screening-form">Answer for yourself</a>
       </div>
-      <p class="disclaimer" role="note"><strong>Technical demo, not a medical device.</strong> The model learned from a self-reported US survey (CDC BRFSS 2024). It cannot diagnose or rule out diabetes, and it describes people similar to survey respondents, not you individually. Talk to a clinician about testing.</p>
+      <p class="disclaimer" role="note"><strong>Technical demo, not a medical device.</strong> The model learned from a self-reported US survey (CDC BRFSS 2024). It cannot diagnose or rule out diabetes, and it describes people similar to survey respondents, not you individually. It was trained and checked only on adults in the US, so it may not fit people living elsewhere. Talk to a clinician about testing.</p>
     </div>
     <figure class="crowd">
       <div id="hero-people"></div>
@@ -33,15 +38,17 @@
 <main>
 <p id="status" class="status wrap" role="alert" hidden></p>
 
+<section class="wrap samples" id="samples" aria-labelledby="samples-title">
+  <h2 id="samples-title">Try it with a sample person</h2>
+  <p class="lead">Nothing to fill in: pick an invented person to see their estimate. Then change one answer, such as weight or smoking, and estimate again.</p>
+  <div class="cards" id="sample-cards"></div>
+</section>
+
 <div class="wrap form-area">
   <aside class="rail" aria-label="Progress">
-    <p class="count"><strong id="answered">0</strong> of <span id="total">0</span> answered</p>
+    <p class="count" id="count"></p>
     <div class="meter" aria-hidden="true"><span id="meter"></span></div>
     <ol id="step-list"></ol>
-    <div class="examples">
-      <p>Or fill in an invented person</p>
-      <div id="examples"></div>
-    </div>
   </aside>
 
   <form id="screening-form" novalidate>
@@ -431,7 +438,9 @@
   <p id="model-line">Model: not loaded</p>
   <p>Data: CDC Behavioral Risk Factor Surveillance System (BRFSS) 2024. The label is a self-reported diagnosis, so undiagnosed diabetes counts as "no".</p>
 </footer>
+<script src="languages.js"></script>
 <script src="charts.js"></script>
+<script src="samples.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

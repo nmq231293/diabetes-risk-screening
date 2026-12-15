@@ -40,6 +40,10 @@ The full story, from data to limits: **[project report](docs/report.md)**. Full 
 A result is never just a percentage. The page shows how many people with similar estimates really reported diabetes, where the
 estimate sits among four risk bands, what each cut-off catches and misses, and which groups the model underestimates.
 
+Six invented people give a result in one click, so nobody has to fill in the 30 questions to try it. The page is in English,
+Vietnamese and Chinese ([Tiếng Việt](https://nmq231293.github.io/diabetes-risk-screening/?lang=vi),
+[中文](https://nmq231293.github.io/diabetes-risk-screening/?lang=zh)). The translations are AI-written, not a validated version of the survey.
+
 ![Example result: estimate, 100 figures with the observed rate, risk bands and cut-offs](docs/images/result.png)
 
 ## How it was kept honest
