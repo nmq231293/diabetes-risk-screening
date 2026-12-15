@@ -36,9 +36,10 @@ export PYTHONPATH := src
 smoke:
 	$(PY) scripts/smoke_api.py --url http://127.0.0.1:7860
 
-# Regenerate docs/model_card.md and models/display_facts.json from reports/metrics/*.json.
+# Regenerate docs/model_card.md, models/display_facts.json and the README results from reports/metrics/*.json.
 model-card:
 	$(PY) -m diabetes_risk.evaluation.model_card
+	$(PY) -m diabetes_risk.evaluation.saved_results
 
 # Build build/space/ (code + frozen bundle, no Git LFS) for the Hugging Face Docker Space.
 space-export:
@@ -59,4 +60,5 @@ fresh-clone:
 verify:
 	$(PY) -m pytest -q
 	$(PY) -m diabetes_risk.evaluation.model_card --check
+	$(PY) -m diabetes_risk.evaluation.saved_results --check
 	$(MAKE) -f tools.mk bundle-check

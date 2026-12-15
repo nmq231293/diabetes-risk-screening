@@ -193,3 +193,11 @@ No change to the model, thresholds, bands or API responses to `/predict`; the te
 - Six guided steps instead of one long form, three invented example people, live BMI, dark mode, phone layout. Question wording still follows the survey.
 - The result shows 100 people with the observed diagnosis rate of the test-set group whose estimates were closest (15 equal-sized groups saved in test_evaluation.json). This replaces "among respondents with a similar estimate, about N in 100", which repeated the prediction as if it had been observed. When the group's average estimate differs from the person's by more than 5 points, the page says so.
 - New section on calibration, sensitivity by age and under-predicted groups. `display_facts.json` gains `reliability` and `sensitivity_by_age`, both copied from test_evaluation.json.
+
+## 2026-12-15: Decision curve protocol (written before any result; TRAIN only)
+
+- Question: if everyone above a probability cut-off were offered a blood test, would using the model help more than testing everyone, testing nobody, or a simple age + BMI + sex model?
+- Data: out-of-fold probabilities on train. Champion = the saved `xgb|tuned` column; logistic regression (age + BMI + sex, and all inputs) cross-validated on the same folds (fingerprint checked). No test-set use, no change to the model, cut-offs or bands.
+- Measure: net benefit = TP/n - FP/n x t/(1 - t) for cut-offs t from 1% to 50%, where t/(1 - t) is how many needless tests one found case is worth. Also reported as needless tests avoided per 100 people, compared with testing everyone.
+- Uncertainty: paired bootstrap (500 resamples) at 5%, 10%, 20% and the two frozen cut-offs. Every result is reported, including ranges where the model does not help.
+- Limit fixed in advance: the outcome is a self-reported diagnosis, not a new blood-test result, so this shows value for finding people who already have a diagnosis, not proven value for finding undiagnosed diabetes.

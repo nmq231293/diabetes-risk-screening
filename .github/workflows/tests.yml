@@ -1,0 +1,47 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-*.txt
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q -rs
+      - name: Generated files are up to date
+        run: |
+          python -m diabetes_risk.evaluation.model_card --check
+          python -m diabetes_risk.evaluation.saved_results --check
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up --build --detach --wait
+      - run: docker compose exec -T api python -m diabetes_risk.api.check_bundle
+      - run: python3 scripts/smoke_api.py --url http://127.0.0.1:7860
+      - if: failure()
+        run: docker compose logs api

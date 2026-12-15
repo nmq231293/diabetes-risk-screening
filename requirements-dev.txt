@@ -1,0 +1,6 @@
+# Everything the test suite needs on top of the API and trainer pins (Python 3.12, Linux, macOS or Windows).
+-r requirements-api.txt
+-r requirements-train.txt
+pytest==9.1.1
+httpx==0.28.1
+optuna==5.0.0
