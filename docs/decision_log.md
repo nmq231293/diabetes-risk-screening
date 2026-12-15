@@ -166,3 +166,8 @@ No change to D1-D8, the model, the thresholds or the bands; the test set was not
 ## 2026-12-15: License (user decision)
 
 - MIT, `Copyright (c) 2026 Quan Nguyen`. Covers the code and the trained model in this repo, not the CDC BRFSS data (not in git). The medical disclaimer stays wherever predictions are shown.
+
+## 2026-12-15: Public repository (user decision)
+
+- The repo goes public as the last step, after the browser demo and README are ready. The author's personal email is first replaced with the GitHub noreply address in every commit (history, dates and messages kept).
+- The history rewrite changes every commit hash, so hashes quoted in older notes will no longer resolve. The force-push and the switch to public each need a separate confirmation.

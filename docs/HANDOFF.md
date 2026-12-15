@@ -106,11 +106,14 @@ Options considered; all had to stay free:
 
 ### P1: make it presentable on GitHub
 - [x] LICENSE: MIT, `Copyright (c) 2026 Quan Nguyen` (decided 2026-12-15). `LICENSE` and the Space front matter are done.
-- [ ] **[ask]** Make the GitHub repo public. Before that: check notebook outputs in `01_eda.ipynb` and
+- [ ] Make the GitHub repo public (decided 2026-12-15: yes, as the last step, after the demo and README are ready).
+      Order: full local backup; rewrite the author email to the GitHub noreply address in all commits and drop the old
+      "About the user" section of `CLAUDE.md` from history; check the files are identical; **ask**, then force-push;
+      **ask** again, then switch to public. Before that: check notebook outputs in `01_eda.ipynb` and
       `04_training_tuning.ipynb` (largest files) for personal paths or anything private.
       Scan of the tracked files on 2026-12-15: no tokens, email addresses or personal local paths; notebooks read Colab tokens
-      with `getpass` and only show generic Drive paths. To decide first: every commit carries the author's personal
-      email, and `CLAUDE.md` describes the user ("About the user").
+      with `getpass` and only show generic Drive paths. Every commit up to `b01722e` carries the author's personal email;
+      newer commits use the noreply address (repo-local git config).
 - [ ] **[ask]** Bundle availability for visitors: commit `models/champion.joblib` (0.4 MB) or attach it to a GitHub
       Release, so a fresh clone can run the API. Today a fresh clone starts in "not ready" mode.
 - [ ] **[ask]** Notebooks 05/06: fill 05 with a read-only walkthrough of the saved results (load JSON, show figures;
