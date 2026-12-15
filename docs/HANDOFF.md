@@ -9,8 +9,8 @@ The project was paused on 2026-10-16 after Day 5-6. The repo state was checked o
 - Day 1-4 (data, features, model selection, tuning, one-time test evaluation) and Day 5-6 (API on the real model,
   frontend, model card, Space export scripts, README) are done and committed.
 - Update, end of 2026-12-15: browser demo, notebook 05, decision curve, CI workflow and README are done. The repo is
-  public and the demo is live at https://nmq231293.github.io/diabetes-risk-screening/. Not done: the written report,
-  external validation on BRFSS 2025.
+  public and the demo is live at https://nmq231293.github.io/diabetes-risk-screening/. The written report
+  (`docs/report.md`) was added the same day. Not done: external validation on BRFSS 2025.
 
 ### What exists
 | Area | Where | Notes |
@@ -21,7 +21,7 @@ The project was paused on 2026-10-16 after Day 5-6. The repo state was checked o
 | Evaluation | `src/diabetes_risk/evaluation` | thresholds, one-time test evaluation (bootstrap CIs, baselines, subgroups, SHAP, permutation importance), clinical checks, model card generator |
 | API + frontend | `src/diabetes_risk/api`, `frontend/` | `/health/live`, `/health/ready`, `/model-info`, `POST /predict`; form in BRFSS-native units; disclaimer |
 | Packaging | `Dockerfile`, `Dockerfile.train`, `docker-compose.yml`, `tools.mk` | API image python:3.12-slim, port 7860, UID 1000 |
-| Docs | `README.md`, `docs/model_card.md` (generated), `docs/decision_log.md`, `docs/data_dictionary.md`, `docs/variable_audit.csv` | |
+| Docs | `README.md`, `docs/report.md`, `docs/model_card.md` (generated), `docs/decision_log.md`, `docs/data_dictionary.md`, `docs/variable_audit.csv` | |
 | Results | `reports/metrics/*.json` (18 files), `reports/figures/*.png` (10 files) | source of every number |
 | Model | `models/champion.joblib` (tracked, about 0.4 MB), `models/metadata.json`, `models/display_facts.json` | `xgb_tuned` v1.0.0, raw probabilities (no calibrator) |
 | Tests | `tests/` (10 files) | last runs: local `make test` 433 passed, 2 skipped (2026-10-16); fresh clone in sandbox 440 passed, 4 skipped |
@@ -120,7 +120,14 @@ Options considered; all had to stay free:
 - [x] GitHub Actions workflow (`.github/workflows/tests.yml`): the same steps pass locally in a clean Linux container;
       first GitHub runs on 2026-12-15 passed (`pytest`, `docker`, then `demo`).
 
-### P2: written report / case study **[ask about format]**
+### P2: written report / case study
+- [x] `docs/report.md`, 2026-12-15: full course-style report (user's choice), in the section order of the course template.
+      Written by hand from the saved JSON, so it is not regenerated: update it if a metrics file or the model version changes.
+      The template PDF is someone else's document and stays out of the repo.
+- [ ] Optional: the template's "Reflection on Individual Learning" is replaced by neutral project lessons (section 6.2); a
+      personal version has to come from the maintainer.
+
+Original notes:
 - The course template is `Report-Sample.pdf` in the claude.ai Project (not in the repo): 1 Intro, 2 EDA,
   3 Experimental Design, 4 Predictive Modelling, 5 Evaluation + 5.7 Deployment, 6 Conclusion, 7 References, appendices.
   For a portfolio this could instead be a shorter case study (`docs/report.md` or a blog-style page). Copy the PDF into

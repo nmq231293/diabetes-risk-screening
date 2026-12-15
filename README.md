@@ -32,8 +32,8 @@ Test set: 90,649 people, 14.5% with diagnosed diabetes, used once. Brackets are 
 - **Browser version checked against Python** on 40,084 accepted forms: largest difference 6e-08, no band or cut-off changed.
 <!-- results:end -->
 
-Full tables with subgroups: [model card](docs/model_card.md). Guided tour with figures:
-[notebook 05](notebooks/05_evaluation_explainability.ipynb).
+The full story, from data to limits: **[project report](docs/report.md)**. Full tables with subgroups:
+[model card](docs/model_card.md). Guided tour with figures: [notebook 05](notebooks/05_evaluation_explainability.ipynb).
 
 ## What the page shows
 
@@ -108,7 +108,7 @@ they call is in `src/diabetes_risk/`.
 
 ```
 configs/       paths, feature lists, plausibility rules, meaning of every survey code
-docs/          decision log, model card (generated), data dictionary, variable audit
+docs/          project report, decision log, model card (generated), data dictionary, variable audit
 frontend/      web page (plain HTML, CSS and JavaScript)
 models/        trained model, its metadata and the facts shown on the page
 notebooks/     00-04 data to tuned model, 05 tour of the results
