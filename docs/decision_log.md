@@ -267,3 +267,10 @@ Question: does the frozen model (`xgb_tuned` v1.0.0) still rank people and estim
 **One run.** The code is tested on synthetic rows and rehearsed on 2024 train rows first. The 2025 evaluation runs once in the Docker trainer image and refuses to run again once its result file exists. If it crashes before writing a result, it may be fixed and restarted, and this is logged here.
 
 **Limits fixed in advance.** Same survey and self-reported diagnosis, so this tests a new year and a slightly different set of states, not a new country, a clinic or a blood test. Whether someone answered in both years cannot be checked.
+
+## 2026-12-15: External validation on BRFSS 2025 stopped before any result (user decision)
+
+- The user decided the project is complete without it. The frozen model was never run on 2025 rows, and neither was the 2024 reference, so there is no result to report and the reason to stop is not a disappointing number.
+- Done before stopping: protocol (above), codebook comparison, download, conversion of the needed columns (356,158 rows, as in the codebook). Evaluation code was written and tested on synthetic rows only; it is not part of this commit.
+- Still a valid next step: the 2025 data remains unused for evaluation. Anyone resuming should follow the protocol above; the main point is that 2025 has no teeth question (`RMVTETH4`).
+- No change to D1-D8, the model, the thresholds or the bands.

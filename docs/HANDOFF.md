@@ -157,7 +157,8 @@ Suggested next, most useful first:
 - [x] GitHub Actions running the tests on every push.
 - [x] Decision curve (net benefit) for the model against "test everyone" and the age + BMI + sex baseline, on the saved
       train out-of-fold predictions. It answers the clinical question ROC-AUC does not; no test-set use.
-- [ ] External validation on BRFSS 2025 (P3).
+- [ ] External validation on BRFSS 2025 (P3): stopped 2026-12-15 by the user before any result. Protocol and codebook
+      comparison are in `docs/decision_log.md`; 2025 no longer asks the teeth question (`RMVTETH4`).
 - [x] `PROJECT_CONTEXT.md` tidied for the public repo (the status log is unchanged).
 - Minor: notebook 04 was re-run out of order in places and notebook 00 has one cell never run; the saved JSON files are
   the source of every number, so results are not affected.
