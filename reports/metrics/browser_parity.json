@@ -1,0 +1,39 @@
+{
+  "created_at_utc": "2026-12-15T04:07:37+00:00",
+  "model_sha256": "cc50be4a203a4393e5def2a68e1fadfb06345fad07b09b4d707ed933cbdfdc6a",
+  "model_json_bytes": 440431,
+  "tolerance": 1e-06,
+  "test_set_used": false,
+  "passed": true,
+  "train_rows": {
+    "n_forms": 19953,
+    "n_accepted": 19953,
+    "n_verdict_mismatch": 0,
+    "n_error_field_mismatch": 0,
+    "max_abs_diff": 5.960464477539063e-08,
+    "n_identical_float32": 14168,
+    "n_band_mismatch": 0,
+    "n_flag_mismatch": 0,
+    "n_not_representable": 47
+  },
+  "random_forms": {
+    "n_forms": 20000,
+    "n_accepted": 19851,
+    "n_verdict_mismatch": 0,
+    "n_error_field_mismatch": 0,
+    "max_abs_diff": 5.960464477539063e-08,
+    "n_identical_float32": 13844,
+    "n_band_mismatch": 0,
+    "n_flag_mismatch": 0
+  },
+  "broken_forms": {
+    "n_forms": 5000,
+    "n_accepted": 280,
+    "n_verdict_mismatch": 0,
+    "n_error_field_mismatch": 0,
+    "max_abs_diff": 5.960464477539063e-08,
+    "n_identical_float32": 197,
+    "n_band_mismatch": 0,
+    "n_flag_mismatch": 0
+  }
+}

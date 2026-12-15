@@ -1,6 +1,6 @@
 # Day 4b one-off jobs in the pinned trainer image. Use `make -f tools.mk <target>`,
 # or add the line `include tools.mk` at the end of Makefile.
-.PHONY: trainer refreeze reserialize bundle bundle-check test-eval clinical-checks smoke model-card space-export fresh-clone verify
+.PHONY: trainer refreeze reserialize bundle bundle-check test-eval clinical-checks smoke model-card space-export fresh-clone verify static-demo static-check
 
 trainer:
 	docker compose build trainer
@@ -43,6 +43,13 @@ model-card:
 # Build build/space/ (code + frozen bundle, no Git LFS) for the Hugging Face Docker Space.
 space-export:
 	$(PY) scripts/export_space.py
+
+# Browser-only demo: build/static/ works on any static host; static-check compares JS with Python (needs Node.js).
+static-demo:
+	$(PY) -m diabetes_risk.static_demo build
+
+static-check:
+	$(PY) -m diabetes_risk.static_demo check
 
 # Clone the committed repo to a temp dir and run the tests there (data absent: those tests skip).
 fresh-clone:
