@@ -59,7 +59,7 @@ estimate sits among four risk bands, what each cut-off catches and misses, and w
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
   A[BRFSS 2024 file] --> B[Label + 80/20 split]
   B --> C[Decode codes,<br/>plausibility rules, BMI]
   C --> D[Cross-validation, tuning,<br/>one-SE rule]

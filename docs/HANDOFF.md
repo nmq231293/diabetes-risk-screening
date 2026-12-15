@@ -8,8 +8,9 @@ history in `PROJECT_CONTEXT.md`; decisions in `docs/decision_log.md`. Update the
 The project was paused on 2026-10-16 after Day 5-6. The repo state was checked on 2026-12-15:
 - Day 1-4 (data, features, model selection, tuning, one-time test evaluation) and Day 5-6 (API on the real model,
   frontend, model card, Space export scripts, README) are done and committed.
-- Update, end of 2026-12-15: browser demo, notebook 05, decision curve, CI workflow and README are done (committed, not
-  pushed). Not done: publishing (history clean-up, push, public repo, demo host), the written report.
+- Update, end of 2026-12-15: browser demo, notebook 05, decision curve, CI workflow and README are done. The repo is
+  public and the demo is live at https://nmq231293.github.io/diabetes-risk-screening/. Not done: the written report,
+  external validation on BRFSS 2025.
 
 ### What exists
 | Area | Where | Notes |
@@ -85,11 +86,12 @@ Found during P0:
 - [x] `make -f tools.mk verify` failed in PowerShell (POSIX shell syntax); fixed.
 - Note: `python` on PATH is 3.15 without the project packages; activate `.venv` before `make test`.
 
-### P1: deployment (decided 2026-12-15: route B, built, not published)
+### P1: deployment (decided 2026-12-15: route B, live)
 FastAPI + Docker stay in the repo as the reference version.
 - [x] Model and rules exported to `model.json`; JavaScript engine; parity report `reports/metrics/browser_parity.json`
       (train rows, invented and broken forms; no mismatch in bands, cut-offs or rejected fields).
-- [ ] Publish on GitHub Pages (decided 2026-12-15). The `demo` job in `.github/workflows/tests.yml` deploys after the tests
+- [x] Published on GitHub Pages 2026-12-15 (live files identical to a local build; three examples, blank form and
+      phone layout checked; no requests to other sites). The `demo` job in `.github/workflows/tests.yml` deploys after the tests
       pass, once the repo is public and Settings > Pages > Source is "GitHub Actions". README already links to it.
 - [x] Removed `scripts/export_space.py`, `docs/space_README.md` and the `space-export` target (user's OK, 2026-12-15).
 
@@ -105,20 +107,18 @@ Options considered; all had to stay free:
 
 ### P1: make it presentable on GitHub
 - [x] LICENSE: MIT, `Copyright (c) 2026 Quan Nguyen` (decided 2026-12-15). `LICENSE` is done.
-- [ ] Make the GitHub repo public (decided 2026-12-15: yes, as the last step, after the demo and README are ready).
+- [x] GitHub repo public since 2026-12-15 (new repo with the cleaned history; the old one stays private).
       Done 2026-12-15, locally: full backup (git bundle next to the project folder, restore tested); author email replaced
       and old personal section of `CLAUDE.md` dropped in all commits; final files identical to the backup.
-      Left: the user renames the old GitHub repo (kept private) and creates a new empty one with the original name, then
-      **ask** and push `main` normally, check the CI run, **ask** again and switch to public. No force-push: GitHub can keep
-      the old commits reachable by hash after one. Before that: check notebook outputs in `01_eda.ipynb` and
-      `04_training_tuning.ipynb` (largest files) for personal paths or anything private.
+      Pushed normally to a new repo, no force-push: GitHub can keep replaced commits reachable by hash after one.
+      Never make `diabetes-risk-screening-old` public or share the backup: both still have the old author email.
       Scan of the tracked files on 2026-12-15: no tokens, email addresses or personal local paths; notebooks read Colab tokens
       with `getpass` and only show generic Drive paths. New commits use the noreply address (repo-local git config).
 - [x] `models/champion.joblib` committed; README has the SHA-256 and the joblib warning.
 - [x] Notebook 05 filled (read-only, from saved JSON); empty notebook 06 deleted.
 - [x] README rewritten; its results block is generated and tested for freshness.
 - [x] GitHub Actions workflow (`.github/workflows/tests.yml`): the same steps pass locally in a clean Linux container;
-      it runs for real on the first push.
+      first GitHub runs on 2026-12-15 passed (`pytest`, `docker`, then `demo`).
 
 ### P2: written report / case study **[ask about format]**
 - The course template is `Report-Sample.pdf` in the claude.ai Project (not in the repo): 1 Intro, 2 EDA,
