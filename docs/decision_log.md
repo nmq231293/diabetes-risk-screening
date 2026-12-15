@@ -226,3 +226,44 @@ Numbers from reports/metrics/decision_curve_oof.json; protocol above, followed w
 ## 2026-12-15: Docker Space export removed (user decision)
 
 - `scripts/export_space.py`, `docs/space_README.md` and the `space-export` target are deleted: they only served the superseded Hugging Face Docker Space plan. FastAPI + Docker stay as the reference version. No change to the model.
+
+
+## 2026-12-15: External validation on BRFSS 2025, protocol (approved by the user; written before the data file was downloaded)
+
+Question: does the frozen model (`xgb_tuned` v1.0.0) still rank people and estimate probabilities as well on the next survey year?
+
+**What was seen before writing this.** Only CDC documents: the 2025 page (reviewed 2026-09-09), the codebook (`codebook25_llcp-v2-508.html`) and the comparability report. The codebook shows answer counts per question, including DIABETE4, so the 2025 prevalence was known. No respondent-level 2025 data and no model result were seen.
+
+**2025 compared with 2024 (codebooks)**
+- 356,158 rows (2024: 457,670). 47 states, DC, Guam and Puerto Rico. Not in 2025: California, Mississippi, Nevada, US Virgin Islands. New: Tennessee. The other 49 areas are in both years.
+- `RMVTETH4` (teeth removed), a model input, does not exist in 2025: there is no oral-health question. The other 31 inputs, DIABETE4, `_RACEGR3` and `_INCOMG1` keep the same names and codes; `configs/missing_codes.yaml` is used unchanged.
+- Small differences: the codebook no longer prints the list of example diagnoses for HAVARTH4 (arthritis; same question); SEXVAR comes from LANDSEX4/CELLSEX4 (same question text as LANDSEX3/CELLSEX3).
+- CDC reports that the 2025 questionnaire was approved late: 34 states started in February with the 2024 questions and several others started between March and July.
+
+**Data and label.** Same label rule D1; codebook counts as the integrity check (1: 51,827; 2: 2,671; 3: 290,712; 4: 10,166; 7: 580; 9: 196; missing 6), which gives 352,705 rows with 14.7% positive. Same cleaning, inside the pipeline. The run stops before predicting if the row count, the label counts or the (`_STATE`, `SEQNO`) key are wrong, or if more than 0.1% of any input has a code that the 2024 rules do not know.
+
+**Missing input.** `RMVTETH4` is left blank for everyone, which is what the frozen model already accepts for "don't know". It is not imputed. Weak point: in 2024 train it was blank for 7,407 of 362,592 rows (2.0%), almost all "don't know" or refused, so the model learned little about blanks, and what it learned is about a different kind of person.
+
+**References, so that a lost question is not mistaken for a change over time**
+- A: the saved 2024 test results (read from `test_evaluation.json`; the test set is not opened).
+- B: 2024 train, 5-fold out-of-fold predictions with `RMVTETH4` blanked in the held-out fold only. This needs five temporary models with the frozen settings on the frozen folds, used for this reference and then discarded; their predictions with the question present are compared with the saved out-of-fold ones. The shipped model is not refitted.
+- Cost of the missing question = B minus the same out-of-fold predictions with the question present. Change from 2024 to 2025 = 2025 minus B.
+
+**Fixed.** No refit, recalibration, threshold or band change, whatever the result. The main result is the champion on all labelled 2025 rows.
+
+**Measures**
+- Primary: PR-AUC. Also ROC-AUC, Brier, log loss; calibration-in-the-large, slope, 15-bin reliability curve; both frozen cut-offs; risk bands. 500 bootstrap resamples, percentile 95% intervals, seed 42. D8 unchanged: no survey weights, and intervals ignore the survey design, so they are somewhat too narrow.
+- Same baselines as the test evaluation, fitted on 2024 train: prevalence only, LR on age + BMI + sex, LR on all inputs; paired differences.
+- Subgroups as in the test evaluation (sex, age, race/ethnicity, income), 200 resamples. Also: the 49 areas in both years together, Tennessee, and the spread over areas.
+- Drift: PSI of each decoded input, BMI and the predicted probability. Inputs: 2024 train vs 2025; predicted probability: reference B vs 2025. Numeric: deciles of the 2024 data; categories as they are; missing is its own bin. `RMVTETH4` is reported as not collected, without a PSI.
+
+**How the result will be read (set now; rules of thumb, not tests)**
+- Ranking, ROC-AUC on 2025 minus B: "holds" if the drop is at most 0.01, "small loss" up to 0.03, otherwise "clear loss". PR-AUC is reported next to prevalence because it depends on it.
+- Calibration "holds" if calibration-in-the-large is within ±0.01 and the slope is between 0.90 and 1.10.
+- Screening cut-off "holds" if sensitivity is between 0.77 and 0.83.
+- PSI: below 0.10 small, 0.10 to 0.25 moderate, above 0.25 large.
+- A failed check is reported as failed, in the README and the model card too.
+
+**One run.** The code is tested on synthetic rows and rehearsed on 2024 train rows first. The 2025 evaluation runs once in the Docker trainer image and refuses to run again once its result file exists. If it crashes before writing a result, it may be fixed and restarted, and this is logged here.
+
+**Limits fixed in advance.** Same survey and self-reported diagnosis, so this tests a new year and a slightly different set of states, not a new country, a clinic or a blood test. Whether someone answered in both years cannot be checked.
