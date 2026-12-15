@@ -67,10 +67,24 @@ non-Hispanic and Hispanic respondents; low sensitivity at age 18-34 with one glo
 Items marked **[ask]** need the user's decision before any work.
 
 ### P0: confirm the current state still works
-- [ ] `make test` locally; `docker compose up --build`, then `make -f tools.mk smoke`; open http://127.0.0.1:7860 and try the form.
-      (Not recorded as done after the Day 5-6 changes; the Docker build could not be checked in the chat sandbox.)
-- [ ] `make -f tools.mk verify` (tests + model-card freshness + bundle load in the API image).
-- [ ] Take 2-3 screenshots of the form and a result for the README.
+- [x] `make test` locally; `docker compose up --build`, then `make -f tools.mk smoke`; open http://127.0.0.1:7860 and try the form.
+      Done 2026-12-15: 442 passed, 2 skipped (local Python 3.14); fresh clone 440 passed, 4 skipped; image builds, smoke
+      test passes; the form was submitted for two invented people and shows the same probabilities as the API.
+- [x] `make -f tools.mk verify` (tests + model-card freshness + bundle load in the API image). Done 2026-12-15 by running
+      its three parts separately: the target itself fails in PowerShell (see below).
+- [ ] Take 2-3 screenshots of the form and a result for the README. First versions are in `docs/images/` (not committed);
+      retake `form.png` and `result-high.png` after the two frontend fixes below.
+
+Found during P0 (no code changed yet):
+- [ ] Frontend: the Feet/Inches inputs are visible before a unit is chosen, and also when centimetres is chosen.
+      `.pair { display: flex }` in `frontend/style.css` overrides the `hidden` attribute. Hidden inputs are still left out
+      of the request, so predictions are not affected.
+- [ ] Frontend wording: "Among survey respondents with a similar estimate, about N in 100 reported a diabetes diagnosis"
+      restates the predicted probability as if it were an observed rate (`inHundred` in `frontend/app.js`). For high
+      estimates the saved results do not support it: the top reliability bin covers 0.41-0.84 (mean prediction 0.51,
+      observed 0.52), so 81 in 100 was never observed. Reword it or show the observed rate of the matching bin.
+- [ ] `make -f tools.mk verify` uses POSIX shell `if [ -f ... ]` and fails in PowerShell, where `sh` is not on PATH.
+- Note: `python` on PATH is 3.15 without the project packages; activate `.venv` before `make test`.
 
 ### P1: deployment **[ask]**
 Pick one route; all must stay free:
