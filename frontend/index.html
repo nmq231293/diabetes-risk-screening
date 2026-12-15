@@ -3,36 +3,435 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Diabetes Risk Screening Demo</title>
-<link rel="icon" href="data:,">
+<meta name="description" content="Technical demo of a diabetes risk model trained on CDC BRFSS 2024. Not a medical device.">
+<meta name="color-scheme" content="light dark">
+<title>Diabetes risk screening</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%232f55d4' stroke-width='6'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <h1>Diabetes risk screening</h1>
-  <p class="disclaimer" role="note"><strong>Technical demo, not a medical device.</strong>
-  The estimate comes from a model trained on a self-reported US survey (CDC BRFSS 2024). It cannot diagnose or rule out
-  diabetes, and it describes people similar to survey respondents, not you individually. Talk to a clinician about testing.
-  Your answers are sent to this server only to compute the estimate and are not stored.</p>
-  <p id="status" class="status" hidden></p>
+<a class="skip" href="#screening-form">Skip to the questions</a>
+
+<header class="band hero">
+  <div class="wrap split">
+    <div>
+      <h1>Diabetes risk screening</h1>
+      <p class="intro">Answer the questions a US health survey asks, and a machine-learning model estimates how likely it is that someone with your answers has been diagnosed with diabetes.</p>
+      <div class="actions">
+        <a class="button" href="#screening-form">Start the questions</a>
+        <button type="button" class="button ghost" id="see-example" disabled>See an example result</button>
+      </div>
+      <p class="disclaimer" role="note"><strong>Technical demo, not a medical device.</strong> The model learned from a self-reported US survey (CDC BRFSS 2024). It cannot diagnose or rule out diabetes, and it describes people similar to survey respondents, not you individually. Talk to a clinician about testing.</p>
+    </div>
+    <figure class="crowd">
+      <div id="hero-people"></div>
+      <figcaption id="hero-caption">Each figure is one person out of 100.</figcaption>
+    </figure>
+  </div>
 </header>
+
 <main>
-<form id="screening-form" novalidate>
-<section><h2>About you</h2><div class="q" data-field="age"><label for="age">How old are you?</label><p class="hint">Ages above 80 are treated as 80, as in the survey.</p><div class="row"><input type="number" id="age" name="age" min="18" max="120" step="1" inputmode="decimal"><span class="suffix">years</span></div></div><fieldset class="q" data-field="sex"><legend>Sex</legend><label class="choice"><input type="radio" name="sex" value="female"> Female</label><label class="choice"><input type="radio" name="sex" value="male"> Male</label></fieldset><div class="q" data-field="weight_unit"><label for="weight_unit">Weight without shoes</label><select id="weight_unit" name="weight_unit"><option value="">Select...</option><option value="kg">Kilograms</option><option value="lb">Pounds</option><option value="unknown">Don&#x27;t know / prefer not to say</option></select><div data-show-when="weight_unit:kg,lb"><label for="weight">Weight</label><div class="row"><input type="number" id="weight" name="weight" min="23" max="776" step="any" inputmode="decimal"><span class="suffix">kg or lb, as selected</span></div></div></div><div class="q" data-field="height_unit"><label for="height_unit">Height without shoes</label><select id="height_unit" name="height_unit"><option value="">Select...</option><option value="cm">Centimetres</option><option value="ft_in">Feet and inches</option><option value="unknown">Don&#x27;t know / prefer not to say</option></select><div data-show-when="height_unit:cm"><label for="height_cm">Height</label><div class="row"><input type="number" id="height_cm" name="height_cm" min="91" max="244" step="any" inputmode="decimal"><span class="suffix">cm</span></div></div><div data-show-when="height_unit:ft_in" class="pair"><label for="height_ft">Feet</label><div class="row"><input type="number" id="height_ft" name="height_ft" min="3" max="7" step="1" inputmode="decimal"><span class="suffix">ft</span></div><label for="height_in">Inches</label><div class="row"><input type="number" id="height_in" name="height_in" min="0" max="11.99" step="any" inputmode="decimal"><span class="suffix">in</span></div></div></div></section>
-<section><h2>General health</h2><div class="q" data-field="general_health"><label for="general_health">Would you say that in general your health is:</label><select id="general_health" name="general_health"><option value="">Select...</option><option value="excellent">Excellent</option><option value="very_good">Very good</option><option value="good">Good</option><option value="fair">Fair</option><option value="poor">Poor</option><option value="unknown">Don&#x27;t know / prefer not to say</option></select></div><div class="q" data-field="physical_unwell_days"><label for="physical_unwell_days">During the past 30 days, on how many days was your physical health (illness or injury) not good?</label><div class="row"><input type="number" id="physical_unwell_days" name="physical_unwell_days" min="0" max="30" step="1" inputmode="decimal"><span class="suffix">days (0 = none)</span><label class="inline"><input type="checkbox" data-unknown-for="physical_unwell_days"> Don't know</label></div></div><div class="q" data-field="mental_unwell_days"><label for="mental_unwell_days">During the past 30 days, on how many days was your mental health (stress, depression, emotions) not good?</label><div class="row"><input type="number" id="mental_unwell_days" name="mental_unwell_days" min="0" max="30" step="1" inputmode="decimal"><span class="suffix">days (0 = none)</span><label class="inline"><input type="checkbox" data-unknown-for="mental_unwell_days"> Don't know</label></div></div><fieldset class="q" data-field="exercise_past_month"><legend>During the past month, other than your regular job, did you do any physical activity or exercise (running, gardening, walking for exercise...)?</legend><label class="choice"><input type="radio" name="exercise_past_month" value="yes"> Yes</label><label class="choice"><input type="radio" name="exercise_past_month" value="no"> No</label><label class="choice"><input type="radio" name="exercise_past_month" value="unknown"> Don&#x27;t know / prefer not to say</label></fieldset><div class="q" data-field="teeth_removed"><label for="teeth_removed">How many of your permanent teeth have been removed because of tooth decay or gum disease (not injury or orthodontics)?</label><select id="teeth_removed" name="teeth_removed"><option value="">Select...</option><option value="none">None</option><option value="1_to_5">1 to 5</option><option value="6_or_more">6 or more, but not all</option><option value="all">All</option><option value="unknown">Don&#x27;t know / prefer not to say</option></select></div></section>
-<section><h2>Has a doctor, nurse or other health professional ever told you that you had...</h2><fieldset class="q" data-field="heart_attack"><legend>A heart attack (myocardial infarction)?</legend><label class="choice"><input type="radio" name="heart_attack" value="yes"> Yes</label><label class="choice"><input type="radio" name="heart_attack" value="no"> No</label><label class="choice"><input type="radio" name="heart_attack" value="unknown"> Don&#x27;t know / prefer not to say</label></fieldset><fieldset class="q" data-field="coronary_heart_disease"><legend>Angina or coronary heart disease?</legend><label class="choice"><input type="radio" name="coronary_heart_disease" value="yes"> Yes</label><label class="choice"><input type="radio" name="coronary_heart_disease" value="no"> No</label><label class="choice"><input type="radio" name="coronary_heart_disease" value="unknown"> Don&#x27;t know / prefer not to say</label></fieldset><fieldset class="q" data-field="stroke"><legend>A stroke?</legend><label class="choice"><input type="radio" name="stroke" value="yes"> Yes</label><label class="choice"><input type="radio" name="stroke" value="no"> No</label><label class="choice"><input type="radio" name="stroke" value="unknown"> Don&#x27;t know / prefer not to say</label></fieldset><fieldset class="q" data-field="asthma"><legend>Asthma?</legend><label class="choice"><input type="radio" name="asthma" value="yes"> Yes</label><label class="choice"><input type="radio" name="asthma" value="no"> No</label><label class="choice"><input type="radio" name="asthma" value="unknown"> Don&#x27;t know / prefer not to say</label></fieldset><fieldset class="q" data-field="copd"><legend>COPD, emphysema or chronic bronchitis?</legend><label class="choice"><input type="radio" name="copd" value="yes"> Yes</label><label class="choice"><input type="radio" name="copd" value="no"> No</label><label class="choice"><input type="radio" name="copd" value="unknown"> Don&#x27;t know / prefer not to say</label></fieldset><fieldset class="q" data-field="depression"><legend>A depressive disorder (depression, major depression, dysthymia)?</legend><label class="choice"><input type="radio" name="depression" value="yes"> Yes</label><label class="choice"><input type="radio" name="depression" value="no"> No</label><label class="choice"><input type="radio" name="depression" value="unknown"> Don&#x27;t know / prefer not to say</label></fieldset><fieldset class="q" data-field="kidney_disease"><legend>Kidney disease (not kidney stones, bladder infection or incontinence)?</legend><label class="choice"><input type="radio" name="kidney_disease" value="yes"> Yes</label><label class="choice"><input type="radio" name="kidney_disease" value="no"> No</label><label class="choice"><input type="radio" name="kidney_disease" value="unknown"> Don&#x27;t know / prefer not to say</label></fieldset><fieldset class="q" data-field="arthritis"><legend>Arthritis, rheumatoid arthritis, gout, lupus or fibromyalgia?</legend><label class="choice"><input type="radio" name="arthritis" value="yes"> Yes</label><label class="choice"><input type="radio" name="arthritis" value="no"> No</label><label class="choice"><input type="radio" name="arthritis" value="unknown"> Don&#x27;t know / prefer not to say</label></fieldset></section>
-<section><h2>Daily activities</h2><fieldset class="q" data-field="difficulty_concentrating"><legend>Because of a physical, mental or emotional condition, do you have serious difficulty concentrating, remembering or making decisions?</legend><label class="choice"><input type="radio" name="difficulty_concentrating" value="yes"> Yes</label><label class="choice"><input type="radio" name="difficulty_concentrating" value="no"> No</label><label class="choice"><input type="radio" name="difficulty_concentrating" value="unknown"> Don&#x27;t know / prefer not to say</label></fieldset><fieldset class="q" data-field="difficulty_walking"><legend>Do you have serious difficulty walking or climbing stairs?</legend><label class="choice"><input type="radio" name="difficulty_walking" value="yes"> Yes</label><label class="choice"><input type="radio" name="difficulty_walking" value="no"> No</label><label class="choice"><input type="radio" name="difficulty_walking" value="unknown"> Don&#x27;t know / prefer not to say</label></fieldset><fieldset class="q" data-field="difficulty_dressing"><legend>Do you have difficulty dressing or bathing?</legend><label class="choice"><input type="radio" name="difficulty_dressing" value="yes"> Yes</label><label class="choice"><input type="radio" name="difficulty_dressing" value="no"> No</label><label class="choice"><input type="radio" name="difficulty_dressing" value="unknown"> Don&#x27;t know / prefer not to say</label></fieldset><fieldset class="q" data-field="difficulty_errands"><legend>Because of a physical, mental or emotional condition, do you have difficulty doing errands alone (doctor visits, shopping)?</legend><label class="choice"><input type="radio" name="difficulty_errands" value="yes"> Yes</label><label class="choice"><input type="radio" name="difficulty_errands" value="no"> No</label><label class="choice"><input type="radio" name="difficulty_errands" value="unknown"> Don&#x27;t know / prefer not to say</label></fieldset></section>
-<section><h2>Tobacco and alcohol</h2><div class="q" data-field="smoking_status"><label for="smoking_status">Cigarette smoking</label><select id="smoking_status" name="smoking_status"><option value="">Select...</option><option value="never">Never smoked (fewer than 100 cigarettes in my life)</option><option value="former">Former smoker (100+ in my life, not now)</option><option value="current_some_days">Current smoker, some days</option><option value="current_every_day">Current smoker, every day</option><option value="unknown">Don&#x27;t know / prefer not to say</option></select></div><div class="q" data-field="smokeless_tobacco"><label for="smokeless_tobacco">Do you currently use chewing tobacco, snuff or snus?</label><select id="smokeless_tobacco" name="smokeless_tobacco"><option value="">Select...</option><option value="not_at_all">Not at all</option><option value="some_days">Some days</option><option value="every_day">Every day</option><option value="unknown">Don&#x27;t know / prefer not to say</option></select></div><div class="q" data-field="e_cigarettes"><label for="e_cigarettes">E-cigarettes or other vaping products</label><select id="e_cigarettes" name="e_cigarettes"><option value="">Select...</option><option value="never">Never used in my life</option><option value="former">Used in the past, not now</option><option value="some_days">Use them some days</option><option value="every_day">Use them every day</option><option value="unknown">Don&#x27;t know / prefer not to say</option></select></div><div class="q" data-field="alcohol_frequency"><label for="alcohol_frequency">During the past 30 days, did you have at least one alcoholic drink? (A 40 oz beer counts as 3 drinks; a cocktail with 2 shots counts as 2.)</label><select id="alcohol_frequency" name="alcohol_frequency"><option value="">Select...</option><option value="none">No drinks in the past 30 days</option><option value="per_week">Yes - I will give days per week</option><option value="per_month">Yes - I will give days in the past 30 days</option><option value="unknown">Don&#x27;t know / prefer not to say</option></select><div data-show-when="alcohol_frequency:per_week,per_month"><label for="alcohol_days">On how many days did you drink?</label><div class="row"><input type="number" id="alcohol_days" name="alcohol_days" min="1" max="30" step="1" inputmode="decimal"><span class="suffix">days (per week: 1-7, per month: 1-30)</span></div><div class="sub" data-field="drinks_per_occasion"><label for="drinks_per_occasion">On the days when you drank, about how many drinks did you have on average?</label><div class="row"><input type="number" id="drinks_per_occasion" name="drinks_per_occasion" min="1" max="30" step="1" inputmode="decimal"><span class="suffix">drinks</span><label class="inline"><input type="checkbox" data-unknown-for="drinks_per_occasion"> Don't know</label></div></div><div class="sub" data-field="binge_occasions"><label for="binge_occasions">How many times in the past 30 days did you have 5 or more drinks (men) or 4 or more drinks (women) on one occasion?</label><div class="row"><input type="number" id="binge_occasions" name="binge_occasions" min="0" max="30" step="1" inputmode="decimal"><span class="suffix">times</span><label class="inline"><input type="checkbox" data-unknown-for="binge_occasions"> Don't know</label></div></div></div></div></section>
-<section><h2>Background</h2><div class="q" data-field="marital_status"><label for="marital_status">Marital status</label><select id="marital_status" name="marital_status"><option value="">Select...</option><option value="married">Married</option><option value="unmarried_couple">Member of an unmarried couple</option><option value="divorced">Divorced</option><option value="separated">Separated</option><option value="widowed">Widowed</option><option value="never_married">Never married</option><option value="unknown">Don&#x27;t know / prefer not to say</option></select></div><div class="q" data-field="education"><label for="education">Highest grade or year of school completed</label><select id="education" name="education"><option value="">Select...</option><option value="never_attended">Never attended school or only kindergarten</option><option value="elementary">Grades 1-8 (elementary)</option><option value="some_high_school">Grades 9-11 (some high school)</option><option value="high_school_graduate">Grade 12 or GED (high school graduate)</option><option value="some_college">College 1-3 years (some college or technical school)</option><option value="college_graduate">College 4 years or more (graduate)</option><option value="unknown">Don&#x27;t know / prefer not to say</option></select></div><div class="q" data-field="employment"><label for="employment">Are you currently...</label><select id="employment" name="employment"><option value="">Select...</option><option value="employed">Employed for wages</option><option value="self_employed">Self-employed</option><option value="out_of_work_1y_plus">Out of work for 1 year or more</option><option value="out_of_work_under_1y">Out of work for less than 1 year</option><option value="homemaker">A homemaker</option><option value="student">A student</option><option value="retired">Retired</option><option value="unable_to_work">Unable to work</option><option value="unknown">Don&#x27;t know / prefer not to say</option></select></div><div class="q" data-field="home_ownership"><label for="home_ownership">Do you own or rent your home?</label><select id="home_ownership" name="home_ownership"><option value="">Select...</option><option value="own">Own</option><option value="rent">Rent</option><option value="other">Other arrangement</option><option value="unknown">Don&#x27;t know / prefer not to say</option></select></div><div class="q" data-field="income"><label for="income">Annual household income from all sources (US dollars)</label><select id="income" name="income"><option value="">Select...</option><option value="under_10k">Less than $10,000</option><option value="10k_15k">$10,000 to &lt; $15,000</option><option value="15k_20k">$15,000 to &lt; $20,000</option><option value="20k_25k">$20,000 to &lt; $25,000</option><option value="25k_35k">$25,000 to &lt; $35,000</option><option value="35k_50k">$35,000 to &lt; $50,000</option><option value="50k_75k">$50,000 to &lt; $75,000</option><option value="75k_100k">$75,000 to &lt; $100,000</option><option value="100k_150k">$100,000 to &lt; $150,000</option><option value="150k_200k">$150,000 to &lt; $200,000</option><option value="200k_plus">$200,000 or more</option><option value="unknown">Don&#x27;t know / prefer not to say</option></select></div></section>
-<div class="actions">
-  <button type="submit" id="submit">Estimate risk</button>
-  <button type="reset" class="secondary">Clear</button>
+<p id="status" class="status wrap" role="alert" hidden></p>
+
+<div class="wrap form-area">
+  <aside class="rail" aria-label="Progress">
+    <p class="count"><strong id="answered">0</strong> of <span id="total">0</span> answered</p>
+    <div class="meter" aria-hidden="true"><span id="meter"></span></div>
+    <ol id="step-list"></ol>
+    <div class="examples">
+      <p>Or fill in an invented person</p>
+      <div id="examples"></div>
+    </div>
+  </aside>
+
+  <form id="screening-form" novalidate>
+    <section class="step" aria-labelledby="step-1">
+      <h2 id="step-1" tabindex="-1">About you</h2>
+      <p class="lead">Age, sex and body size.</p>
+      <div class="q" data-field="age">
+        <label class="label" for="age">How old are you?</label>
+        <p class="hint">Ages above 80 are treated as 80, as in the survey.</p>
+        <div class="row">
+          <input type="number" id="age" name="age" min="18" max="120" step="1" inputmode="numeric"><span class="suffix">years</span>
+        </div>
+      </div>
+      <div class="q" data-field="sex" role="radiogroup" aria-labelledby="l-sex">
+        <p class="label" id="l-sex">Sex</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="sex" value="female"><span>Female</span></label>
+          <label class="opt"><input type="radio" name="sex" value="male"><span>Male</span></label>
+        </div>
+      </div>
+      <div class="q" data-field="weight_unit" role="radiogroup" aria-labelledby="l-weight_unit">
+        <p class="label" id="l-weight_unit">Weight without shoes</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="weight_unit" value="kg"><span>Kilograms</span></label>
+          <label class="opt"><input type="radio" name="weight_unit" value="lb"><span>Pounds</span></label>
+          <label class="opt dk"><input type="radio" name="weight_unit" value="unknown"><span>Don&#x27;t know</span></label>
+        </div>
+        <div class="sub" data-show-when="weight_unit:kg,lb">
+        <label class="sr" for="weight">Weight</label>
+        <div class="row">
+          <input type="number" id="weight" name="weight" min="23" max="776" step="any" inputmode="decimal"><span class="suffix">in the unit chosen above</span>
+        </div>
+        </div>
+      </div>
+      <div class="q" data-field="height_unit" role="radiogroup" aria-labelledby="l-height_unit">
+        <p class="label" id="l-height_unit">Height without shoes</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="height_unit" value="cm"><span>Centimetres</span></label>
+          <label class="opt"><input type="radio" name="height_unit" value="ft_in"><span>Feet and inches</span></label>
+          <label class="opt dk"><input type="radio" name="height_unit" value="unknown"><span>Don&#x27;t know</span></label>
+        </div>
+        <div class="sub" data-show-when="height_unit:cm">
+        <label class="sr" for="height_cm">Height in centimetres</label>
+        <div class="row">
+          <input type="number" id="height_cm" name="height_cm" min="91" max="244" step="any" inputmode="decimal"><span class="suffix">cm</span>
+        </div>
+        </div>
+        <div class="sub pair" data-show-when="height_unit:ft_in">
+        <label class="sr" for="height_ft">Feet</label>
+        <div class="row">
+          <input type="number" id="height_ft" name="height_ft" min="3" max="7" step="1" inputmode="numeric"><span class="suffix">ft</span>
+        </div>
+        <label class="sr" for="height_in">Inches</label>
+        <div class="row">
+          <input type="number" id="height_in" name="height_in" min="0" max="11.99" step="any" inputmode="decimal"><span class="suffix">in</span>
+        </div>
+        </div>
+      </div>
+      <p class="bmi" id="bmi" aria-live="polite" hidden></p>
+    </section>
+    <section class="step" aria-labelledby="step-2">
+      <h2 id="step-2" tabindex="-1">General health</h2>
+      <p class="lead">How you have been feeling lately.</p>
+      <div class="q" data-field="general_health" role="radiogroup" aria-labelledby="l-general_health">
+        <p class="label" id="l-general_health">Would you say that in general your health is:</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="general_health" value="excellent"><span>Excellent</span></label>
+          <label class="opt"><input type="radio" name="general_health" value="very_good"><span>Very good</span></label>
+          <label class="opt"><input type="radio" name="general_health" value="good"><span>Good</span></label>
+          <label class="opt"><input type="radio" name="general_health" value="fair"><span>Fair</span></label>
+          <label class="opt"><input type="radio" name="general_health" value="poor"><span>Poor</span></label>
+          <label class="opt dk"><input type="radio" name="general_health" value="unknown"><span>Don&#x27;t know</span></label>
+        </div>
+      </div>
+      <div class="q" data-field="physical_unwell_days">
+        <label class="label" for="physical_unwell_days">During the past 30 days, on how many days was your physical health (illness or injury) not good?</label>
+        <div class="row">
+          <input type="number" id="physical_unwell_days" name="physical_unwell_days" min="0" max="30" step="1" inputmode="numeric"><span class="suffix">days (0 = none)</span>
+          <label class="opt dk"><input type="checkbox" data-unknown-for="physical_unwell_days"><span>Don't know</span></label>
+        </div>
+      </div>
+      <div class="q" data-field="mental_unwell_days">
+        <label class="label" for="mental_unwell_days">During the past 30 days, on how many days was your mental health (stress, depression, emotions) not good?</label>
+        <div class="row">
+          <input type="number" id="mental_unwell_days" name="mental_unwell_days" min="0" max="30" step="1" inputmode="numeric"><span class="suffix">days (0 = none)</span>
+          <label class="opt dk"><input type="checkbox" data-unknown-for="mental_unwell_days"><span>Don't know</span></label>
+        </div>
+      </div>
+      <div class="q" data-field="exercise_past_month" role="radiogroup" aria-labelledby="l-exercise_past_month">
+        <p class="label" id="l-exercise_past_month">During the past month, other than your regular job, did you do any physical activity or exercise (running, gardening, walking for exercise...)?</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="exercise_past_month" value="yes"><span>Yes</span></label>
+          <label class="opt"><input type="radio" name="exercise_past_month" value="no"><span>No</span></label>
+          <label class="opt dk"><input type="radio" name="exercise_past_month" value="unknown"><span>Don&#x27;t know</span></label>
+        </div>
+      </div>
+      <div class="q" data-field="teeth_removed" role="radiogroup" aria-labelledby="l-teeth_removed">
+        <p class="label" id="l-teeth_removed">How many of your permanent teeth have been removed because of tooth decay or gum disease (not injury or orthodontics)?</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="teeth_removed" value="none"><span>None</span></label>
+          <label class="opt"><input type="radio" name="teeth_removed" value="1_to_5"><span>1 to 5</span></label>
+          <label class="opt"><input type="radio" name="teeth_removed" value="6_or_more"><span>6 or more, but not all</span></label>
+          <label class="opt"><input type="radio" name="teeth_removed" value="all"><span>All</span></label>
+          <label class="opt dk"><input type="radio" name="teeth_removed" value="unknown"><span>Don&#x27;t know</span></label>
+        </div>
+      </div>
+    </section>
+    <section class="step" aria-labelledby="step-3">
+      <h2 id="step-3" tabindex="-1">Diagnoses</h2>
+      <p class="lead">Has a doctor, nurse or other health professional ever told you that you had...</p>
+      <div class="q line" data-field="heart_attack" role="radiogroup" aria-labelledby="l-heart_attack">
+        <p class="label" id="l-heart_attack">A heart attack (myocardial infarction)?</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="heart_attack" value="yes"><span>Yes</span></label>
+          <label class="opt"><input type="radio" name="heart_attack" value="no"><span>No</span></label>
+          <label class="opt dk"><input type="radio" name="heart_attack" value="unknown"><span>Don&#x27;t know</span></label>
+        </div>
+      </div>
+      <div class="q line" data-field="coronary_heart_disease" role="radiogroup" aria-labelledby="l-coronary_heart_disease">
+        <p class="label" id="l-coronary_heart_disease">Angina or coronary heart disease?</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="coronary_heart_disease" value="yes"><span>Yes</span></label>
+          <label class="opt"><input type="radio" name="coronary_heart_disease" value="no"><span>No</span></label>
+          <label class="opt dk"><input type="radio" name="coronary_heart_disease" value="unknown"><span>Don&#x27;t know</span></label>
+        </div>
+      </div>
+      <div class="q line" data-field="stroke" role="radiogroup" aria-labelledby="l-stroke">
+        <p class="label" id="l-stroke">A stroke?</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="stroke" value="yes"><span>Yes</span></label>
+          <label class="opt"><input type="radio" name="stroke" value="no"><span>No</span></label>
+          <label class="opt dk"><input type="radio" name="stroke" value="unknown"><span>Don&#x27;t know</span></label>
+        </div>
+      </div>
+      <div class="q line" data-field="asthma" role="radiogroup" aria-labelledby="l-asthma">
+        <p class="label" id="l-asthma">Asthma?</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="asthma" value="yes"><span>Yes</span></label>
+          <label class="opt"><input type="radio" name="asthma" value="no"><span>No</span></label>
+          <label class="opt dk"><input type="radio" name="asthma" value="unknown"><span>Don&#x27;t know</span></label>
+        </div>
+      </div>
+      <div class="q line" data-field="copd" role="radiogroup" aria-labelledby="l-copd">
+        <p class="label" id="l-copd">COPD, emphysema or chronic bronchitis?</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="copd" value="yes"><span>Yes</span></label>
+          <label class="opt"><input type="radio" name="copd" value="no"><span>No</span></label>
+          <label class="opt dk"><input type="radio" name="copd" value="unknown"><span>Don&#x27;t know</span></label>
+        </div>
+      </div>
+      <div class="q line" data-field="depression" role="radiogroup" aria-labelledby="l-depression">
+        <p class="label" id="l-depression">A depressive disorder (depression, major depression, dysthymia)?</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="depression" value="yes"><span>Yes</span></label>
+          <label class="opt"><input type="radio" name="depression" value="no"><span>No</span></label>
+          <label class="opt dk"><input type="radio" name="depression" value="unknown"><span>Don&#x27;t know</span></label>
+        </div>
+      </div>
+      <div class="q line" data-field="kidney_disease" role="radiogroup" aria-labelledby="l-kidney_disease">
+        <p class="label" id="l-kidney_disease">Kidney disease (not kidney stones, bladder infection or incontinence)?</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="kidney_disease" value="yes"><span>Yes</span></label>
+          <label class="opt"><input type="radio" name="kidney_disease" value="no"><span>No</span></label>
+          <label class="opt dk"><input type="radio" name="kidney_disease" value="unknown"><span>Don&#x27;t know</span></label>
+        </div>
+      </div>
+      <div class="q line" data-field="arthritis" role="radiogroup" aria-labelledby="l-arthritis">
+        <p class="label" id="l-arthritis">Arthritis, rheumatoid arthritis, gout, lupus or fibromyalgia?</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="arthritis" value="yes"><span>Yes</span></label>
+          <label class="opt"><input type="radio" name="arthritis" value="no"><span>No</span></label>
+          <label class="opt dk"><input type="radio" name="arthritis" value="unknown"><span>Don&#x27;t know</span></label>
+        </div>
+      </div>
+      <button type="button" class="quiet rest-no">Answer "No" to the rest of this page</button>
+    </section>
+    <section class="step" aria-labelledby="step-4">
+      <h2 id="step-4" tabindex="-1">Daily activities</h2>
+      <p class="lead">Difficulties with everyday tasks.</p>
+      <div class="q line" data-field="difficulty_concentrating" role="radiogroup" aria-labelledby="l-difficulty_concentrating">
+        <p class="label" id="l-difficulty_concentrating">Because of a physical, mental or emotional condition, do you have serious difficulty concentrating, remembering or making decisions?</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="difficulty_concentrating" value="yes"><span>Yes</span></label>
+          <label class="opt"><input type="radio" name="difficulty_concentrating" value="no"><span>No</span></label>
+          <label class="opt dk"><input type="radio" name="difficulty_concentrating" value="unknown"><span>Don&#x27;t know</span></label>
+        </div>
+      </div>
+      <div class="q line" data-field="difficulty_walking" role="radiogroup" aria-labelledby="l-difficulty_walking">
+        <p class="label" id="l-difficulty_walking">Do you have serious difficulty walking or climbing stairs?</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="difficulty_walking" value="yes"><span>Yes</span></label>
+          <label class="opt"><input type="radio" name="difficulty_walking" value="no"><span>No</span></label>
+          <label class="opt dk"><input type="radio" name="difficulty_walking" value="unknown"><span>Don&#x27;t know</span></label>
+        </div>
+      </div>
+      <div class="q line" data-field="difficulty_dressing" role="radiogroup" aria-labelledby="l-difficulty_dressing">
+        <p class="label" id="l-difficulty_dressing">Do you have difficulty dressing or bathing?</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="difficulty_dressing" value="yes"><span>Yes</span></label>
+          <label class="opt"><input type="radio" name="difficulty_dressing" value="no"><span>No</span></label>
+          <label class="opt dk"><input type="radio" name="difficulty_dressing" value="unknown"><span>Don&#x27;t know</span></label>
+        </div>
+      </div>
+      <div class="q line" data-field="difficulty_errands" role="radiogroup" aria-labelledby="l-difficulty_errands">
+        <p class="label" id="l-difficulty_errands">Because of a physical, mental or emotional condition, do you have difficulty doing errands alone (doctor visits, shopping)?</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="difficulty_errands" value="yes"><span>Yes</span></label>
+          <label class="opt"><input type="radio" name="difficulty_errands" value="no"><span>No</span></label>
+          <label class="opt dk"><input type="radio" name="difficulty_errands" value="unknown"><span>Don&#x27;t know</span></label>
+        </div>
+      </div>
+      <button type="button" class="quiet rest-no">Answer "No" to the rest of this page</button>
+    </section>
+    <section class="step" aria-labelledby="step-5">
+      <h2 id="step-5" tabindex="-1">Tobacco and alcohol</h2>
+      <p class="lead">Current and past use.</p>
+      <div class="q" data-field="smoking_status" role="radiogroup" aria-labelledby="l-smoking_status">
+        <p class="label" id="l-smoking_status">Cigarette smoking</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="smoking_status" value="never"><span>Never (fewer than 100 in my life)</span></label>
+          <label class="opt"><input type="radio" name="smoking_status" value="former"><span>Former (100+ in my life, not now)</span></label>
+          <label class="opt"><input type="radio" name="smoking_status" value="current_some_days"><span>Now, some days</span></label>
+          <label class="opt"><input type="radio" name="smoking_status" value="current_every_day"><span>Now, every day</span></label>
+          <label class="opt dk"><input type="radio" name="smoking_status" value="unknown"><span>Don&#x27;t know</span></label>
+        </div>
+      </div>
+      <div class="q" data-field="smokeless_tobacco" role="radiogroup" aria-labelledby="l-smokeless_tobacco">
+        <p class="label" id="l-smokeless_tobacco">Do you currently use chewing tobacco, snuff or snus?</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="smokeless_tobacco" value="not_at_all"><span>Not at all</span></label>
+          <label class="opt"><input type="radio" name="smokeless_tobacco" value="some_days"><span>Some days</span></label>
+          <label class="opt"><input type="radio" name="smokeless_tobacco" value="every_day"><span>Every day</span></label>
+          <label class="opt dk"><input type="radio" name="smokeless_tobacco" value="unknown"><span>Don&#x27;t know</span></label>
+        </div>
+      </div>
+      <div class="q" data-field="e_cigarettes" role="radiogroup" aria-labelledby="l-e_cigarettes">
+        <p class="label" id="l-e_cigarettes">E-cigarettes or other vaping products</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="e_cigarettes" value="never"><span>Never used</span></label>
+          <label class="opt"><input type="radio" name="e_cigarettes" value="former"><span>In the past, not now</span></label>
+          <label class="opt"><input type="radio" name="e_cigarettes" value="some_days"><span>Some days</span></label>
+          <label class="opt"><input type="radio" name="e_cigarettes" value="every_day"><span>Every day</span></label>
+          <label class="opt dk"><input type="radio" name="e_cigarettes" value="unknown"><span>Don&#x27;t know</span></label>
+        </div>
+      </div>
+      <div class="q" data-field="alcohol_frequency" role="radiogroup" aria-labelledby="l-alcohol_frequency">
+        <p class="label" id="l-alcohol_frequency">During the past 30 days, did you have at least one alcoholic drink?</p>
+        <p class="hint">A 40 oz beer counts as 3 drinks; a cocktail with 2 shots counts as 2.</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="alcohol_frequency" value="none"><span>No drinks</span></label>
+          <label class="opt"><input type="radio" name="alcohol_frequency" value="per_week"><span>Yes, I know the days per week</span></label>
+          <label class="opt"><input type="radio" name="alcohol_frequency" value="per_month"><span>Yes, I know the days per month</span></label>
+          <label class="opt dk"><input type="radio" name="alcohol_frequency" value="unknown"><span>Don&#x27;t know</span></label>
+        </div>
+        <div class="sub" data-show-when="alcohol_frequency:per_week,per_month">
+        <label class="label" for="alcohol_days">On how many days did you drink?</label>
+        <div class="row">
+          <input type="number" id="alcohol_days" name="alcohol_days" min="1" max="30" step="1" inputmode="numeric"><span class="suffix">days (per week: 1-7, per month: 1-30)</span>
+        </div>
+        <div class="sub" data-field="drinks_per_occasion">
+        <label class="label" for="drinks_per_occasion">On the days when you drank, about how many drinks did you have on average?</label>
+        <div class="row">
+          <input type="number" id="drinks_per_occasion" name="drinks_per_occasion" min="1" max="30" step="1" inputmode="numeric"><span class="suffix">drinks</span>
+          <label class="opt dk"><input type="checkbox" data-unknown-for="drinks_per_occasion"><span>Don't know</span></label>
+        </div>
+        </div>
+        <div class="sub" data-field="binge_occasions">
+        <label class="label" for="binge_occasions">How many times in the past 30 days did you have 5 or more drinks (men) or 4 or more drinks (women) on one occasion?</label>
+        <div class="row">
+          <input type="number" id="binge_occasions" name="binge_occasions" min="0" max="30" step="1" inputmode="numeric"><span class="suffix">times (0 = none)</span>
+          <label class="opt dk"><input type="checkbox" data-unknown-for="binge_occasions"><span>Don't know</span></label>
+        </div>
+        </div>
+        </div>
+      </div>
+    </section>
+    <section class="step" aria-labelledby="step-6">
+      <h2 id="step-6" tabindex="-1">Background</h2>
+      <p class="lead">The survey asks these too, and they carry information about health.</p>
+      <div class="q" data-field="marital_status">
+        <label class="label" for="marital_status">Marital status</label>
+        <select id="marital_status" name="marital_status">
+          <option value="">Select...</option>
+          <option value="married">Married</option>
+          <option value="unmarried_couple">Member of an unmarried couple</option>
+          <option value="divorced">Divorced</option>
+          <option value="separated">Separated</option>
+          <option value="widowed">Widowed</option>
+          <option value="never_married">Never married</option>
+          <option value="unknown">Don't know / prefer not to say</option>
+        </select>
+      </div>
+      <div class="q" data-field="education">
+        <label class="label" for="education">Highest grade or year of school completed</label>
+        <select id="education" name="education">
+          <option value="">Select...</option>
+          <option value="never_attended">Never attended school or only kindergarten</option>
+          <option value="elementary">Grades 1-8 (elementary)</option>
+          <option value="some_high_school">Grades 9-11 (some high school)</option>
+          <option value="high_school_graduate">Grade 12 or GED (high school graduate)</option>
+          <option value="some_college">College 1-3 years (some college or technical school)</option>
+          <option value="college_graduate">College 4 years or more (graduate)</option>
+          <option value="unknown">Don't know / prefer not to say</option>
+        </select>
+      </div>
+      <div class="q" data-field="employment">
+        <label class="label" for="employment">Are you currently...</label>
+        <select id="employment" name="employment">
+          <option value="">Select...</option>
+          <option value="employed">Employed for wages</option>
+          <option value="self_employed">Self-employed</option>
+          <option value="out_of_work_1y_plus">Out of work for 1 year or more</option>
+          <option value="out_of_work_under_1y">Out of work for less than 1 year</option>
+          <option value="homemaker">A homemaker</option>
+          <option value="student">A student</option>
+          <option value="retired">Retired</option>
+          <option value="unable_to_work">Unable to work</option>
+          <option value="unknown">Don't know / prefer not to say</option>
+        </select>
+      </div>
+      <div class="q" data-field="home_ownership" role="radiogroup" aria-labelledby="l-home_ownership">
+        <p class="label" id="l-home_ownership">Do you own or rent your home?</p>
+        <div class="opts">
+          <label class="opt"><input type="radio" name="home_ownership" value="own"><span>Own</span></label>
+          <label class="opt"><input type="radio" name="home_ownership" value="rent"><span>Rent</span></label>
+          <label class="opt"><input type="radio" name="home_ownership" value="other"><span>Other arrangement</span></label>
+          <label class="opt dk"><input type="radio" name="home_ownership" value="unknown"><span>Don&#x27;t know</span></label>
+        </div>
+      </div>
+      <div class="q" data-field="income">
+        <label class="label" for="income">Annual household income from all sources (US dollars)</label>
+        <select id="income" name="income">
+          <option value="">Select...</option>
+          <option value="under_10k">Less than $10,000</option>
+          <option value="10k_15k">$10,000 to &lt; $15,000</option>
+          <option value="15k_20k">$15,000 to &lt; $20,000</option>
+          <option value="20k_25k">$20,000 to &lt; $25,000</option>
+          <option value="25k_35k">$25,000 to &lt; $35,000</option>
+          <option value="35k_50k">$35,000 to &lt; $50,000</option>
+          <option value="50k_75k">$50,000 to &lt; $75,000</option>
+          <option value="75k_100k">$75,000 to &lt; $100,000</option>
+          <option value="100k_150k">$100,000 to &lt; $150,000</option>
+          <option value="150k_200k">$150,000 to &lt; $200,000</option>
+          <option value="200k_plus">$200,000 or more</option>
+          <option value="unknown">Don't know / prefer not to say</option>
+        </select>
+      </div>
+    </section>
+    <div id="errors" class="errors" role="alert" hidden></div>
+    <div class="nav">
+      <button type="button" class="button ghost" id="back">Back</button>
+      <button type="button" class="button" id="next">Continue</button>
+      <button type="submit" class="button" id="submit" disabled>Estimate risk</button>
+      <button type="reset" class="quiet">Clear all answers</button>
+    </div>
+    <p class="hint" id="privacy"></p>
+  </form>
 </div>
-<div id="errors" class="errors" role="alert" hidden></div>
-</form>
-<section id="result" class="result" aria-live="polite" hidden></section>
+
+<section id="result" class="band result" aria-labelledby="result-title" hidden></section>
+
+<section id="evidence" class="wrap evidence" hidden>
+  <h2>How far can you trust the estimate?</h2>
+  <p class="lead" id="evidence-lead"></p>
+  <div class="panels">
+    <figure class="wide">
+      <h3>A 20% estimate should mean about 20 in 100</h3>
+      <p class="hint">Each dot is a group of test people with similar estimates. Dots on the diagonal mean the model was right on average.</p>
+      <div id="calibration"></div>
+      <details><summary>Show the numbers</summary><div class="scroll" id="calibration-table"></div></details>
+    </figure>
+    <figure>
+      <h3>Young adults with diabetes are often missed</h3>
+      <p class="hint">Share of people with diagnosed diabetes who reach the screening level, by age.</p>
+      <div id="by-age"></div>
+    </figure>
+    <figure>
+      <h3>Risk is underestimated for some groups</h3>
+      <p class="hint">Average estimate against the share who reported a diagnosis. Race and ethnicity are never asked or used by the model.</p>
+      <div id="by-group"></div>
+    </figure>
+  </div>
+</section>
 </main>
-<footer><p id="model-line">Model: not loaded</p></footer>
+
+<footer class="wrap">
+  <p id="model-line">Model: not loaded</p>
+  <p>Data: CDC Behavioral Risk Factor Surveillance System (BRFSS) 2024. The label is a self-reported diagnosis, so undiagnosed diabetes counts as "no".</p>
+</footer>
+<script src="charts.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

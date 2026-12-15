@@ -47,6 +47,143 @@
       "share_of_rows": 0.1537
     }
   ],
+  "reliability": [
+    {
+      "lo": 0.0018,
+      "hi": 0.0083,
+      "n": 6044,
+      "mean_pred": 0.0058,
+      "observed": 0.0046,
+      "ci_low": 0.0032,
+      "ci_high": 0.0067
+    },
+    {
+      "lo": 0.0083,
+      "hi": 0.0138,
+      "n": 6043,
+      "mean_pred": 0.0109,
+      "observed": 0.0074,
+      "ci_low": 0.0056,
+      "ci_high": 0.0099
+    },
+    {
+      "lo": 0.0138,
+      "hi": 0.0212,
+      "n": 6043,
+      "mean_pred": 0.0173,
+      "observed": 0.0154,
+      "ci_low": 0.0126,
+      "ci_high": 0.0188
+    },
+    {
+      "lo": 0.0212,
+      "hi": 0.0315,
+      "n": 6043,
+      "mean_pred": 0.0261,
+      "observed": 0.0202,
+      "ci_low": 0.0169,
+      "ci_high": 0.0241
+    },
+    {
+      "lo": 0.0315,
+      "hi": 0.045,
+      "n": 6043,
+      "mean_pred": 0.0379,
+      "observed": 0.0354,
+      "ci_low": 0.031,
+      "ci_high": 0.0404
+    },
+    {
+      "lo": 0.045,
+      "hi": 0.0619,
+      "n": 6044,
+      "mean_pred": 0.0532,
+      "observed": 0.0534,
+      "ci_low": 0.048,
+      "ci_high": 0.0594
+    },
+    {
+      "lo": 0.0619,
+      "hi": 0.0825,
+      "n": 6043,
+      "mean_pred": 0.0719,
+      "observed": 0.0723,
+      "ci_low": 0.0661,
+      "ci_high": 0.0791
+    },
+    {
+      "lo": 0.0825,
+      "hi": 0.1064,
+      "n": 6043,
+      "mean_pred": 0.0941,
+      "observed": 0.0955,
+      "ci_low": 0.0883,
+      "ci_high": 0.1032
+    },
+    {
+      "lo": 0.1064,
+      "hi": 0.1345,
+      "n": 6043,
+      "mean_pred": 0.1198,
+      "observed": 0.1173,
+      "ci_low": 0.1095,
+      "ci_high": 0.1257
+    },
+    {
+      "lo": 0.1345,
+      "hi": 0.1677,
+      "n": 6043,
+      "mean_pred": 0.1508,
+      "observed": 0.1546,
+      "ci_low": 0.1457,
+      "ci_high": 0.1639
+    },
+    {
+      "lo": 0.1677,
+      "hi": 0.2078,
+      "n": 6044,
+      "mean_pred": 0.1872,
+      "observed": 0.1899,
+      "ci_low": 0.1802,
+      "ci_high": 0.2
+    },
+    {
+      "lo": 0.2078,
+      "hi": 0.2581,
+      "n": 6043,
+      "mean_pred": 0.2318,
+      "observed": 0.2343,
+      "ci_low": 0.2238,
+      "ci_high": 0.2452
+    },
+    {
+      "lo": 0.2581,
+      "hi": 0.3218,
+      "n": 6043,
+      "mean_pred": 0.2882,
+      "observed": 0.2987,
+      "ci_low": 0.2873,
+      "ci_high": 0.3104
+    },
+    {
+      "lo": 0.3218,
+      "hi": 0.4139,
+      "n": 6043,
+      "mean_pred": 0.3644,
+      "observed": 0.3594,
+      "ci_low": 0.3474,
+      "ci_high": 0.3716
+    },
+    {
+      "lo": 0.4139,
+      "hi": 0.8438,
+      "n": 6044,
+      "mean_pred": 0.5138,
+      "observed": 0.5194,
+      "ci_low": 0.5068,
+      "ci_high": 0.5319
+    }
+  ],
   "limitations": {
     "rule": "race/ethnicity groups with observed prevalence at least 0.01 above the mean prediction; the age group with the lowest sensitivity at the screening threshold",
     "under_prediction": [
@@ -76,6 +213,24 @@
         0.0802,
         0.1487
       ]
-    }
+    },
+    "sensitivity_by_age": [
+      {
+        "group": "18-34",
+        "sensitivity": 0.1137
+      },
+      {
+        "group": "35-49",
+        "sensitivity": 0.5263
+      },
+      {
+        "group": "50-64",
+        "sensitivity": 0.8221
+      },
+      {
+        "group": "65+",
+        "sensitivity": 0.8691
+      }
+    ]
   }
 }

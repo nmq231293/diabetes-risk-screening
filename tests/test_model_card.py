@@ -21,6 +21,8 @@ def fake_eval(sha: str = SHA) -> dict:
         "calibration": {"calibration_in_the_large": 0.0, "calibration_slope": 1.0},
         "operating_points": {"screening": {**OP}, "high_specificity": {**OP, "threshold": 0.5}},
         "risk_bands": [{"name": "low", "observed_rate": 0.02, "share_of_rows": 0.5}],
+        "reliability": [{"bin": 0, "lo": 0.0, "hi": 0.2, "n": 50, "positives": 1, "mean_pred": 0.1, "observed": 0.02,
+                         "ci_low": 0.01, "ci_high": 0.1}],
         "subgroups": {
             "race_ethnicity": {"Black NH": sub(0.04, 0.8), "White NH": sub(-0.01, 0.8), "Hispanic": sub(0.005, 0.8)},
             "age": {"18-34": sub(0.0, 0.1), "65+": sub(0.0, 0.9)},
@@ -35,6 +37,12 @@ def test_facts_pick_only_groups_above_threshold():
     facts = mc.build_display_facts(META, fake_eval())
     assert [g["group"] for g in facts["limitations"]["under_prediction"]] == ["Black non-Hispanic"]
     assert facts["limitations"]["low_sensitivity"]["group"] == "18-34"
+    assert [g["group"] for g in facts["limitations"]["sensitivity_by_age"]] == ["18-34", "65+"]
+
+
+def test_facts_carry_the_observed_rate_of_each_estimate_group():
+    assert mc.build_display_facts(META, fake_eval())["reliability"] == [
+        {"lo": 0.0, "hi": 0.2, "n": 50, "mean_pred": 0.1, "observed": 0.02, "ci_low": 0.01, "ci_high": 0.1}]
 
 
 def test_facts_refuse_other_model():

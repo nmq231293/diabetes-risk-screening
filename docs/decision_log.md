@@ -176,3 +176,20 @@ No change to D1-D8, the model, the thresholds or the bands; the test set was not
 
 - `models/champion.joblib` (0.4 MB, sha256 cc50be4a…dfdc6a, unchanged) will be committed, so `docker compose up` works on a fresh clone. Rejected: GitHub Release (extra download step) and leaving it out (the API would stay not ready).
 - joblib files can run code when loaded: the README states the checksum and the warning.
+
+## 2026-12-15: Notebooks 05 and 06 (user decision)
+
+- 05 becomes a read-only walkthrough of the saved results (JSON and figures, no new test run). 06 is deleted until the BRFSS 2025 check exists.
+
+## 2026-12-15: Retroactive entry for the API validation change of 2026-10-16
+
+- Found in the project audit: PROJECT_CONTEXT.md says this change was logged, but no entry existed. Details are in docs/api_change_note_2026-10-16.md.
+- The API rejects (422) values that the pipeline's plausibility rules would silently turn into missing: BMI outside [12, 100), more than 30 drinks per day or binge occasions, 0 drinks on a drinking day, weight below 51 lb. Limits are read from configs/base.yaml.
+
+## 2026-12-15: Frontend redesign
+
+No change to the model, thresholds, bands or API responses to `/predict`; the test set was not re-evaluated.
+
+- Six guided steps instead of one long form, three invented example people, live BMI, dark mode, phone layout. Question wording still follows the survey.
+- The result shows 100 people with the observed diagnosis rate of the test-set group whose estimates were closest (15 equal-sized groups saved in test_evaluation.json). This replaces "among respondents with a similar estimate, about N in 100", which repeated the prediction as if it had been observed. When the group's average estimate differs from the person's by more than 5 points, the page says so.
+- New section on calibration, sensitivity by age and under-predicted groups. `display_facts.json` gains `reliability` and `sensitivity_by_age`, both copied from test_evaluation.json.

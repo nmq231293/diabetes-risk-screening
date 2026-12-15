@@ -125,12 +125,18 @@ def build_display_facts(metadata: dict, test_eval: dict) -> dict:
             for name, op in test_eval["operating_points"].items()
         },
         "risk_bands": [{k: b[k] for k in ("name", "observed_rate", "share_of_rows")} for b in test_eval["risk_bands"]],
+        # equal-sized groups of test rows ordered by estimate: what was observed among similar estimates
+        "reliability": [{k: (b[k] if k == "n" else round(b[k], 4))
+                         for k in ("lo", "hi", "n", "mean_pred", "observed", "ci_low", "ci_high")}
+                        for b in test_eval["reliability"]],
         "limitations": {
             "rule": f"race/ethnicity groups with observed prevalence at least {UNDER_PREDICTION_MIN:.2f} above "
                     "the mean prediction; the age group with the lowest sensitivity at the screening threshold",
             "under_prediction": under,
             "low_sensitivity": {"group": low_key, "sensitivity": low["screening"]["sensitivity"],
                                 "ci95": low["screening"]["sensitivity_ci95"]},
+            "sensitivity_by_age": [{"group": k, "sensitivity": sub["age"][k]["screening"]["sensitivity"]}
+                                   for k in _ordered("age", list(sub["age"]))],
         },
     }
 
@@ -302,7 +308,7 @@ def render_model_card(m: Metrics) -> str:
     add("## 9. Limitations\n")
     add("- **The label is a diagnosis, not the disease.** The model predicts self-reported *diagnosed* diabetes; undiagnosed "
         "diabetes counts as negative, so people who most need screening may be under-estimated.")
-    add("- **Under-prediction for some groups.** At the same answers, the model predicts lower risk than observed for: "
+    add("- **Under-prediction for some groups.** On average, the model predicts lower risk than observed for: "
         + "; ".join(
             f"{RACE_LABELS.get(k, k)} (predicted {m.pct(T, 'subgroups', 'race_ethnicity', k, 'mean_pred')} vs observed "
             f"{m.pct(T, 'subgroups', 'race_ethnicity', k, 'prevalence')})"

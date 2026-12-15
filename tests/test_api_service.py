@@ -213,7 +213,25 @@ def test_assign_band_uses_half_open_intervals():
 def test_frontend_is_served_with_disclaimer(client):
     html = client.get("/").text
     assert "not a medical device" in html.lower()
-    assert client.get("/app.js").status_code == 200 and client.get("/style.css").status_code == 200
+    for path in set(re.findall(r'(?:src|href)="([a-z]+\.(?:js|css))"', html)):
+        assert client.get(f"/{path}").status_code == 200, path
+
+
+def test_frontend_layout_cannot_reveal_hidden_questions():
+    css = (FRONTEND / "style.css").read_text(encoding="utf-8")  # a display rule once showed feet/inches with cm chosen
+    assert re.search(r"\[hidden\]\s*\{\s*display:\s*none\s*!important", css)
+
+
+def test_frontend_options_match_the_api_schema():
+    html = (FRONTEND / "index.html").read_text(encoding="utf-8")
+    schema = ScreeningForm.model_json_schema()["properties"]
+    for field, prop in schema.items():
+        allowed = {v for part in prop.get("anyOf", [prop]) for v in part.get("enum", [])}
+        shown = set(re.findall(rf'<input type="radio" name="{field}" value="([a-z0-9_]+)"', html))
+        select = re.search(rf'<select id="{field}".*?</select>', html, re.S)
+        if select:
+            shown |= set(re.findall(r'<option value="([a-z0-9_]+)"', select.group()))
+        assert shown == allowed, field
 
 
 def test_frontend_has_an_input_for_every_form_field():

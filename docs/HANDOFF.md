@@ -72,17 +72,12 @@ Items marked **[ask]** need the user's decision before any work.
       test passes; the form was submitted for two invented people and shows the same probabilities as the API.
 - [x] `make -f tools.mk verify` (tests + model-card freshness + bundle load in the API image). Done 2026-12-15 by running
       its three parts separately: the target itself fails in PowerShell (see below).
-- [ ] Take 2-3 screenshots of the form and a result for the README. First versions are in `docs/images/` (not committed);
-      retake `form.png` and `result-high.png` after the two frontend fixes below.
+- [x] Screenshots for the README: `docs/images/{home,form,result,evidence}.png` (2026-12-15, redesigned page).
 
-Found during P0 (no code changed yet):
-- [ ] Frontend: the Feet/Inches inputs are visible before a unit is chosen, and also when centimetres is chosen.
-      `.pair { display: flex }` in `frontend/style.css` overrides the `hidden` attribute. Hidden inputs are still left out
-      of the request, so predictions are not affected.
-- [ ] Frontend wording: "Among survey respondents with a similar estimate, about N in 100 reported a diabetes diagnosis"
-      restates the predicted probability as if it were an observed rate (`inHundred` in `frontend/app.js`). For high
-      estimates the saved results do not support it: the top reliability bin covers 0.41-0.84 (mean prediction 0.51,
-      observed 0.52), so 81 in 100 was never observed. Reword it or show the observed rate of the matching bin.
+Found during P0:
+- [x] Feet/Inches inputs were visible before a unit was chosen (fixed; a test now guards the `[hidden]` rule).
+- [x] "About N in 100" restated the prediction as if it were observed. The page now shows the observed rate of the matching
+      calibration group (`reliability` in `models/display_facts.json`).
 - [ ] `make -f tools.mk verify` uses POSIX shell `if [ -f ... ]` and fails in PowerShell, where `sh` is not on PATH.
 - Note: `python` on PATH is 3.15 without the project packages; activate `.venv` before `make test`.
 
@@ -117,7 +112,7 @@ Options considered; all had to stay free:
 - [ ] Commit `models/champion.joblib` (0.4 MB) so a fresh clone can run the API (decided 2026-12-15). Needs a
       `.gitignore` exception, an update to `scripts/fresh_clone_check.py` (it fails when the bundle is in the clone), and a
       README note with the SHA-256 and the "only load joblib files you trust" warning. Today a fresh clone starts in "not ready" mode.
-- [ ] **[ask]** Notebooks 05/06: fill 05 with a read-only walkthrough of the saved results (load JSON, show figures;
+- [ ] Notebooks 05/06 (decided 2026-12-15: fill 05, delete 06, not done yet). Fill 05 with a read-only walkthrough of the saved results (load JSON, show figures;
       no new test run) and delete 06 or turn it into the stretch item below.
 - [ ] README rewrite for a portfolio reader: problem, approach, results table (generated from JSON, not typed by hand),
       screenshots, architecture diagram, limitations, "what I would do next". Keep the medical disclaimer at the top.
@@ -138,6 +133,22 @@ Options considered; all had to stay free:
   codebook for renamed/removed variables first. This is a valid evaluation because 2025 is new data, not the old test set.
 - PSI drift report between 2024 train and 2025 (`notebooks/06_monitoring.ipynb` was reserved for this).
 - Subgroup-specific threshold analysis as a discussion item (not deployed without a new decision).
+
+### Project audit (2026-12-15)
+Checked and sound: no row or person overlap between train and test, no leakage or evaluation-only column among the
+features, one test run, matching hashes from frozen config to bundle, results table equal to the JSON.
+
+Fixed in the audit: the 2026-10-16 API validation change had never been logged; `requirements.txt` listed a Windows-only
+package without a platform marker; the model card said "at the same answers" about group averages.
+
+Suggested next, most useful first (none started):
+- [ ] GitHub Actions running the tests on every push.
+- [ ] Decision curve (net benefit) for the model against "test everyone" and the age + BMI + sex baseline, on the saved
+      train out-of-fold predictions. It answers the clinical question ROC-AUC does not; no test-set use.
+- [ ] External validation on BRFSS 2025 (P3).
+- [ ] Tidy `PROJECT_CONTEXT.md` before going public (AI tool routing notes, one line in Vietnamese, course wording).
+- Minor: notebook 04 was re-run out of order in places and notebook 00 has one cell never run; the saved JSON files are
+  the source of every number, so results are not affected.
 
 ## 4. Open questions left from the course chats
 Comprehension questions the user had not answered (useful for interviews): 2 from Day 1 and 3 from Day 5-6. Their
