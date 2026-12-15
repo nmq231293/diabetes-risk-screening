@@ -218,3 +218,7 @@ Numbers from reports/metrics/decision_curve_oof.json; protocol above, followed w
 ## 2026-12-15: Demo host (user decision)
 
 - GitHub Pages: next to the code, free for public repos, redeployed by the workflow after the tests pass. Rejected: the Hugging Face Static Space (a second place to keep in sync).
+
+## 2026-12-15: New repository instead of a force-push
+
+- Changed from the plan above: GitHub's documentation says commits replaced by a force-push can still be opened by hash, so the old author email could stay visible after going public. The cleaned history goes to a new, empty repository with the original name; the old one is renamed and stays private.

@@ -108,9 +108,11 @@ Options considered; all had to stay free:
 ### P1: make it presentable on GitHub
 - [x] LICENSE: MIT, `Copyright (c) 2026 Quan Nguyen` (decided 2026-12-15). `LICENSE` and the Space front matter are done.
 - [ ] Make the GitHub repo public (decided 2026-12-15: yes, as the last step, after the demo and README are ready).
-      Order: full local backup; rewrite the author email to the GitHub noreply address in all commits and drop the old
-      "About the user" section of `CLAUDE.md` from history; check the files are identical; **ask**, then force-push;
-      **ask** again, then switch to public. Before that: check notebook outputs in `01_eda.ipynb` and
+      Done 2026-12-15, locally: full backup (git bundle next to the project folder, restore tested); author email replaced
+      and old personal section of `CLAUDE.md` dropped in all commits; final files identical to the backup.
+      Left: the user renames the old GitHub repo (kept private) and creates a new empty one with the original name, then
+      **ask** and push `main` normally, check the CI run, **ask** again and switch to public. No force-push: GitHub can keep
+      the old commits reachable by hash after one. Before that: check notebook outputs in `01_eda.ipynb` and
       `04_training_tuning.ipynb` (largest files) for personal paths or anything private.
       Scan of the tracked files on 2026-12-15: no tokens, email addresses or personal local paths; notebooks read Colab tokens
       with `getpass` and only show generic Drive paths. New commits use the noreply address (repo-local git config).
