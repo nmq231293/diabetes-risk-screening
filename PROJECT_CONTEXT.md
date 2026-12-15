@@ -28,7 +28,7 @@ Abbreviation: LR = Logistic Regression (classifier), not linear regression.
 configs/base.yaml, configs/missing_codes.yaml | data/{raw,interim,processed,manifests} | notebooks/00..06 (orchestration only) | src/diabetes_risk/{ingestion,preprocessing,features,modeling,evaluation,api} | frontend/ | models/ | reports/{figures,metrics} | docs/ | tests/ | Dockerfile, docker-compose.yml, .dockerignore, Makefile, requirements.txt, requirements-api.txt, pytest.ini
 Rule: logic in src/, notebooks only call it. All numbers in the report come from reports/metrics/*.json (and the data manifests).
 
-Cấu trúc repo:
+Repo tree:
 diabetes-risk-screening/
 ├── configs/base.yaml            # paths, target, split, seed, id columns, feature lists
 ├── configs/missing_codes.yaml   # per-variable decoding of BRFSS codes
@@ -43,8 +43,7 @@ diabetes-risk-screening/
 │   ├── 02_preprocessing.ipynb
 │   ├── 03_feature_engineering.ipynb
 │   ├── 04_training_tuning.ipynb
-│   ├── 05_evaluation_explainability.ipynb
-│   └── 06_monitoring.ipynb      # (Stretch) PSI drift + 2025 external check
+│   └── 05_evaluation_explainability.ipynb   # read-only tour of the saved results
 ├── src/diabetes_risk/
 │   ├── config.py                # load_config, data_root (DR_DATA_ROOT), REPO_ROOT
 │   ├── ingestion/               # xpt_to_parquet.py
@@ -54,7 +53,7 @@ diabetes-risk-screening/
 │   ├── evaluation/              # eda.py; later metrics, thresholds, subgroup analysis
 │   └── api/                     # schemas.py, mapper.py, service.py, main.py
 ├── frontend/                    # index.html, app.js, style.css (served by FastAPI)
-├── models/                      # champion.joblib + metadata.json (git-ignored)
+├── models/                      # champion.joblib + metadata.json
 ├── reports/                     # figures/, metrics/ (on Colab written to Drive: <data root>/../reports; copy to repo)
 ├── docs/                        # data_dictionary.md, variable_audit.csv, decision_log.md, model_card.md
 ├── tests/                       # label/split, cleaning, features (leakage guards), api mapper/service/roundtrip
@@ -88,7 +87,7 @@ diabetes-risk-screening/
 - Day 4: Optuna on top 2-3 (30-40 trials, 3-fold, 150k subsample, no test); pick champion by one-standard-error rule; re-run the group B ablation (with vs without B, same folds) on the tuned champion so the report's group-B conclusion does not rest on an untuned model; OOF predictions -> isotonic calibration -> thresholds (screening sensitivity ~80%, balanced); test evaluated ONCE with 500x bootstrap CI + baselines (Dummy, LR age+BMI+sex, full LR); SHAP + permutation importance; subgroup audit (sex, age, race, income); save bundle models/champion.joblib + metadata.json, built with the requirements.txt versions (Colab defaults differed on Day 3: pandas 2.2.3, numpy 2.1.3, Python 3.13) and load-tested in Docker.
 - Day 5: FastAPI (schemas, service, main), endpoints /health/live, /health/ready, /model-info, POST /predict; round-trip test (50 test rows through API == pipeline.predict_proba); clinical sanity checks; vanilla HTML/JS frontend with disclaimer. (Scaffolding done early in a parallel chat, see status.)
 - Day 6: Dockerfile (python:3.12-slim, libgomp1, UID 1000, port 7860), local run, Hugging Face Docker Space, README, model_card.md, fresh-clone `make verify`.
-- Day 7: English report following teacher's template numbering (1 Intro, 2 EDA, 3 Experimental Design, 4 Predictive Modelling, 5 Evaluation + 5.7 Deployment, 6 Conclusion, 7 References, appendices); consistency check against JSON; viva rehearsal.
+- Day 7: report following the template numbering (1 Intro, 2 EDA, 3 Experimental Design, 4 Predictive Modelling, 5 Evaluation + 5.7 Deployment, 6 Conclusion, 7 References, appendices); consistency check against JSON.
 
 ## ML protocol (non-negotiable)
 1. Split before any target-aware step; anything that looks at y uses train only.
@@ -101,18 +100,9 @@ diabetes-risk-screening/
 ## Known limitations to state in the report
 Self-reported and cross-sectional; US adults only; survey weights not used; age top-coded at 80; 2024 file modified by CDC (some questions removed, Tennessee excluded); undiagnosed diabetes counted as negative; no causal claims; no hypertension or cholesterol variables in the 2024 file; comorbidity effects (kidney, cardiovascular) may be overstated because positives are people already diagnosed and living with the disease longer (spectrum bias / reverse causation); row-level random split ignores the survey's complex sampling design.
 
-## AI routing (effort: Low = no thinking, Medium = thinking on, High = thinking + self-check)
-- Opus 5.5, High: problem framing and leakage audit, cleaning-rule review, modelling protocol, interpreting results, report review, viva.
-- Sonnet 5.5, Medium: most code (cleaning, features, CV, tuning, calibration, API, report drafts).
-- Haiku 5.5 / Gemini Flash 3.8, Low: boilerplate, Docker, debugging first pass, formatting.
-- Gemini Pro 3.1: codebook extraction (attach PDF), independent code review, whole-report consistency check.
-- Flash-lite 3.5: English polish, references.
-Use a new chat per work block; paste real outputs (df.info(), tracebacks), never the dataset.
-
 ## Environment
-VS Code connected to Google Colab Pro runtime; heavy steps (read XPT, model comparison, Optuna, SHAP, bootstrap) run there. Keep code in git (GitHub, private repo nmq231293/diabetes-risk-screening), data and outputs on Google Drive: Colab local disk is wiped when the runtime ends. Pin library versions from requirements.txt so models trained on Colab load locally and in Docker. Local machine has 16 GB RAM, usually 80% used: use usecols, float32, Parquet, low n_jobs.
+VS Code connected to Google Colab Pro runtime; heavy steps (read XPT, model comparison, Optuna, SHAP, bootstrap) run there. Keep code in git (GitHub, nmq231293/diabetes-risk-screening), data and outputs on Google Drive: Colab local disk is wiped when the runtime ends. Pin library versions from requirements.txt so models trained on Colab load locally and in Docker. Local machine has 16 GB RAM, usually 80% used: use usecols, float32, Parquet, low n_jobs.
 Colab notes: userdata.get (Secrets) only works in the Colab web UI, not from VS Code; in VS Code, paste the read-only GitHub token with getpass and strip it from .git/config after clone. Drive data root: /content/drive/MyDrive/diabetes-risk-screening/data (set via DR_DATA_ROOT). The setup cell in 01_eda.ipynb clones or pulls with the token and drops stale diabetes_risk modules, so no kernel restart is needed after a pull.
-Claude can edit repo files directly on the user's machine (folder D:\Learning\Project\diabetes-risk-screening, access granted per chat); notebooks it writes overwrite the local copy. The repo copy of this file is synced from the Project copy (Project is the master).
 
 ## Current status (update at the end of every work session)
 - Done (main chat): ingestion, codebook vs file comparison, data dictionary + variable audit, feature lists, label (D1) + stratified split (D3), missing-code map + cleaning.py, EDA on train run on Colab (results in Data facts).

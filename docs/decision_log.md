@@ -214,3 +214,7 @@ Numbers from reports/metrics/decision_curve_oof.json; protocol above, followed w
 
 - `static_demo/engine.js` evaluates the frozen trees; codes, limits, decoding and plausibility rules are exported from Python into `model.json`. Same model version 1.0.0: no refit.
 - Parity on 19,953 train rows, 19,851 invented and 280 mutated accepted forms: largest difference 6e-08 (float32 rounding), no band or flag changed; all 5,000 mutated forms got the same verdict, with the same rejected fields, in both (reports/metrics/browser_parity.json). 47 of 20,000 sampled train rows cannot be expressed in the form (outside its ranges) and were not compared.
+
+## 2026-12-15: Demo host (user decision)
+
+- GitHub Pages: next to the code, free for public repos, redeployed by the workflow after the tests pass. Rejected: the Hugging Face Static Space (a second place to keep in sync).

@@ -6,7 +6,6 @@ history in `PROJECT_CONTEXT.md`; decisions in `docs/decision_log.md`. Update the
 ## 1. Where things stand
 
 The project was paused on 2026-10-16 after Day 5-6. The repo state was checked on 2026-12-15:
-- Branch `main` at `a7479a6` ("API and front-end finished"), same as `origin/main`; working tree clean.
 - Day 1-4 (data, features, model selection, tuning, one-time test evaluation) and Day 5-6 (API on the real model,
   frontend, model card, Space export scripts, README) are done and committed.
 - Update, end of 2026-12-15: browser demo, notebook 05, decision curve, CI workflow and README are done (committed, not
@@ -90,10 +89,10 @@ Found during P0:
 FastAPI + Docker stay in the repo as the reference version.
 - [x] Model and rules exported to `model.json`; JavaScript engine; parity report `reports/metrics/browser_parity.json`
       (train rows, invented and broken forms; no mismatch in bands, cut-offs or rejected fields).
-- [ ] **[ask]** Choose the host: GitHub Pages (suggested: same place as the code, deployed by a workflow) or the existing
-      Hugging Face Static Space. Then add the demo link to README.
+- [ ] Publish on GitHub Pages (decided 2026-12-15). The `demo` job in `.github/workflows/tests.yml` deploys after the tests
+      pass, once the repo is public and Settings > Pages > Source is "GitHub Actions". README already links to it.
 - [ ] **[ask]** Remove `scripts/export_space.py` and `docs/space_README.md`: they build the Docker Space that is no longer
-      planned (adapt the README front matter to `sdk: static` instead if the Space is chosen).
+      planned (needs the user's OK).
 
 Options considered; all had to stay free:
 - **A. Free Docker host + Static Space as landing page.** Keep the existing static Space link; it links to the live API
@@ -114,8 +113,7 @@ Options considered; all had to stay free:
       **ask** again, then switch to public. Before that: check notebook outputs in `01_eda.ipynb` and
       `04_training_tuning.ipynb` (largest files) for personal paths or anything private.
       Scan of the tracked files on 2026-12-15: no tokens, email addresses or personal local paths; notebooks read Colab tokens
-      with `getpass` and only show generic Drive paths. Every commit up to `b01722e` carries the author's personal email;
-      newer commits use the noreply address (repo-local git config).
+      with `getpass` and only show generic Drive paths. New commits use the noreply address (repo-local git config).
 - [x] `models/champion.joblib` committed; README has the SHA-256 and the joblib warning.
 - [x] Notebook 05 filled (read-only, from saved JSON); empty notebook 06 deleted.
 - [x] README rewritten; its results block is generated and tested for freshness.
@@ -150,7 +148,7 @@ Suggested next, most useful first:
 - [x] Decision curve (net benefit) for the model against "test everyone" and the age + BMI + sex baseline, on the saved
       train out-of-fold predictions. It answers the clinical question ROC-AUC does not; no test-set use.
 - [ ] External validation on BRFSS 2025 (P3).
-- [ ] Tidy `PROJECT_CONTEXT.md` before going public (AI tool routing notes, one line in Vietnamese, course wording).
+- [x] `PROJECT_CONTEXT.md` tidied for the public repo (the status log is unchanged).
 - Minor: notebook 04 was re-run out of order in places and notebook 00 has one cell never run; the saved JSON files are
   the source of every number, so results are not affected.
 

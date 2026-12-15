@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -45,3 +46,31 @@ jobs:
       - run: python3 scripts/smoke_api.py --url http://127.0.0.1:7860
       - if: failure()
         run: docker compose logs api
+
+  demo:
+    # Browser-only demo on GitHub Pages; needs a public repo and Settings > Pages > Source: GitHub Actions.
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !github.event.repository.private
+    needs: [pytest, docker]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-api.txt httpx==0.28.1
+      - run: python -m diabetes_risk.static_demo build
+        env:
+          PYTHONPATH: src
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/static
+      - id: deploy
+        uses: actions/deploy-pages@v5

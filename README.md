@@ -7,6 +7,9 @@ model selection, a one-time test, a fairness check, an API and a web page that e
 > **Technical demo, not a medical device.** It cannot diagnose or rule out diabetes. The model learned from what people
 > *reported*, so undiagnosed diabetes counts as "no". Intended use and limits: [model card](docs/model_card.md).
 
+**[Try the demo](https://nmq231293.github.io/diabetes-risk-screening/)**: it runs in your browser and your answers are not sent
+anywhere.
+
 ![Home page: 100 figures, 15 highlighted, beside the title and the disclaimer](docs/images/home.png)
 
 ## Results
