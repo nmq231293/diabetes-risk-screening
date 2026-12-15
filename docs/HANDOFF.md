@@ -9,7 +9,8 @@ The project was paused on 2026-10-16 after Day 5-6. The repo state was checked o
 - Branch `main` at `a7479a6` ("API and front-end finished"), same as `origin/main`; working tree clean.
 - Day 1-4 (data, features, model selection, tuning, one-time test evaluation) and Day 5-6 (API on the real model,
   frontend, model card, Space export scripts, README) are done and committed.
-- Not done: live deployment, the written report, notebooks 05/06, portfolio polish.
+- Update, end of 2026-12-15: browser demo, notebook 05, decision curve, CI workflow and README are done (committed, not
+  pushed). Not done: publishing (history clean-up, push, public repo, demo host), the written report.
 
 ### What exists
 | Area | Where | Notes |
@@ -22,7 +23,7 @@ The project was paused on 2026-10-16 after Day 5-6. The repo state was checked o
 | Packaging | `Dockerfile`, `Dockerfile.train`, `docker-compose.yml`, `tools.mk` | API image python:3.12-slim, port 7860, UID 1000 |
 | Docs | `README.md`, `docs/model_card.md` (generated), `docs/decision_log.md`, `docs/data_dictionary.md`, `docs/variable_audit.csv` | |
 | Results | `reports/metrics/*.json` (18 files), `reports/figures/*.png` (10 files) | source of every number |
-| Model | `models/champion.joblib` (git-ignored, about 0.4 MB), `models/metadata.json`, `models/display_facts.json` | `xgb_tuned` v1.0.0, raw probabilities (no calibrator) |
+| Model | `models/champion.joblib` (tracked, about 0.4 MB), `models/metadata.json`, `models/display_facts.json` | `xgb_tuned` v1.0.0, raw probabilities (no calibrator) |
 | Tests | `tests/` (10 files) | last runs: local `make test` 433 passed, 2 skipped (2026-10-16); fresh clone in sandbox 440 passed, 4 skipped |
 
 ### Headline results (copied from `reports/metrics/test_evaluation.json`; re-check before publishing)
@@ -41,6 +42,10 @@ High-specificity threshold 0.305: sensitivity 0.44, specificity 0.90, PPV 0.43.
 Fairness finding (kept as a stated limitation, D7 unchanged): risk under-predicted for Black non-Hispanic, Other race
 non-Hispanic and Hispanic respondents; low sensitivity at age 18-34 with one global threshold.
 
+Added 2026-12-15: browser demo in `static_demo/` + `src/diabetes_risk/static_demo.py` (`make -f tools.mk static-demo`,
+`static-check`), `evaluation/decision_curve.py`, `evaluation/saved_results.py`, `.github/workflows/tests.yml`. Fresh clone in
+a clean `python:3.12-slim` container: 464 passed, 4 skipped.
+
 ## 2. Things to know before touching anything
 
 - **Test set is spent.** No new test evaluation, no tuning or threshold change based on it. See `CLAUDE.md` "Hard rules".
@@ -53,7 +58,7 @@ non-Hispanic and Hispanic respondents; low sensitivity at age 18-34 with one glo
   Raw XPT and the master copies are on Google Drive.
 - **Makefile vs tools.mk:** the old chat tool could not write `Makefile`, so extra targets live in `tools.mk`.
   Claude Code can edit it; adding `include tools.mk` to `Makefile` is optional (ask first).
-- **Empty files:** `notebooks/05_evaluation_explainability.ipynb` and `notebooks/06_monitoring.ipynb` are 0-byte files
+- **Empty files (resolved 2026-12-15):** notebooks 05 and 06 were 0-byte files
   tracked in git (invalid JSON; GitHub shows an error for them).
 - **Secrets:** a pattern scan of the full git history on 2026-12-15 found no GitHub, Hugging Face or AWS token strings.
   Colab tokens were entered with `getpass` and never stored.
@@ -78,15 +83,17 @@ Found during P0:
 - [x] Feet/Inches inputs were visible before a unit was chosen (fixed; a test now guards the `[hidden]` rule).
 - [x] "About N in 100" restated the prediction as if it were observed. The page now shows the observed rate of the matching
       calibration group (`reliability` in `models/display_facts.json`).
-- [ ] `make -f tools.mk verify` uses POSIX shell `if [ -f ... ]` and fails in PowerShell, where `sh` is not on PATH.
+- [x] `make -f tools.mk verify` failed in PowerShell (POSIX shell syntax); fixed.
 - Note: `python` on PATH is 3.15 without the project packages; activate `.venv` before `make test`.
 
-### P1: deployment (decided 2026-12-15: route B, not built yet)
-The user chose B. FastAPI + Docker stay in the repo as the reference version. Work items:
-- [ ] Export the frozen booster and preprocessing metadata for the browser (no refit, same model version).
-- [ ] Port decoding, plausibility rules, BMI and feature order to JS; run the trees in JS.
-- [ ] Parity test JS vs Python `predict_proba` on train rows (not the test set).
-- [ ] Choose the host (free Static Space or GitHub Pages) and ask before publishing.
+### P1: deployment (decided 2026-12-15: route B, built, not published)
+FastAPI + Docker stay in the repo as the reference version.
+- [x] Model and rules exported to `model.json`; JavaScript engine; parity report `reports/metrics/browser_parity.json`
+      (train rows, invented and broken forms; no mismatch in bands, cut-offs or rejected fields).
+- [ ] **[ask]** Choose the host: GitHub Pages (suggested: same place as the code, deployed by a workflow) or the existing
+      Hugging Face Static Space. Then add the demo link to README.
+- [ ] **[ask]** Remove `scripts/export_space.py` and `docs/space_README.md`: they build the Docker Space that is no longer
+      planned (adapt the README front matter to `sdk: static` instead if the Space is chosen).
 
 Options considered; all had to stay free:
 - **A. Free Docker host + Static Space as landing page.** Keep the existing static Space link; it links to the live API
@@ -109,14 +116,11 @@ Options considered; all had to stay free:
       Scan of the tracked files on 2026-12-15: no tokens, email addresses or personal local paths; notebooks read Colab tokens
       with `getpass` and only show generic Drive paths. Every commit up to `b01722e` carries the author's personal email;
       newer commits use the noreply address (repo-local git config).
-- [ ] Commit `models/champion.joblib` (0.4 MB) so a fresh clone can run the API (decided 2026-12-15). Needs a
-      `.gitignore` exception, an update to `scripts/fresh_clone_check.py` (it fails when the bundle is in the clone), and a
-      README note with the SHA-256 and the "only load joblib files you trust" warning. Today a fresh clone starts in "not ready" mode.
-- [ ] Notebooks 05/06 (decided 2026-12-15: fill 05, delete 06, not done yet). Fill 05 with a read-only walkthrough of the saved results (load JSON, show figures;
-      no new test run) and delete 06 or turn it into the stretch item below.
-- [ ] README rewrite for a portfolio reader: problem, approach, results table (generated from JSON, not typed by hand),
-      screenshots, architecture diagram, limitations, "what I would do next". Keep the medical disclaimer at the top.
-- [ ] Optional: GitHub Actions running `pytest` on push (free for public repos; data/bundle tests skip).
+- [x] `models/champion.joblib` committed; README has the SHA-256 and the joblib warning.
+- [x] Notebook 05 filled (read-only, from saved JSON); empty notebook 06 deleted.
+- [x] README rewritten; its results block is generated and tested for freshness.
+- [x] GitHub Actions workflow (`.github/workflows/tests.yml`): the same steps pass locally in a clean Linux container;
+      it runs for real on the first push.
 
 ### P2: written report / case study **[ask about format]**
 - The course template is `Report-Sample.pdf` in the claude.ai Project (not in the repo): 1 Intro, 2 EDA,
@@ -131,7 +135,7 @@ Options considered; all had to stay free:
 ### P3: optional upgrades (only if time allows; each is a new experiment, log it first)
 - External validation on BRFSS 2025 (D2 stretch): same frozen model, new year, different state mix. Check the 2025
   codebook for renamed/removed variables first. This is a valid evaluation because 2025 is new data, not the old test set.
-- PSI drift report between 2024 train and 2025 (`notebooks/06_monitoring.ipynb` was reserved for this).
+- PSI drift report between 2024 train and 2025 (would be a new notebook 06).
 - Subgroup-specific threshold analysis as a discussion item (not deployed without a new decision).
 
 ### Project audit (2026-12-15)
@@ -141,9 +145,9 @@ features, one test run, matching hashes from frozen config to bundle, results ta
 Fixed in the audit: the 2026-10-16 API validation change had never been logged; `requirements.txt` listed a Windows-only
 package without a platform marker; the model card said "at the same answers" about group averages.
 
-Suggested next, most useful first (none started):
-- [ ] GitHub Actions running the tests on every push.
-- [ ] Decision curve (net benefit) for the model against "test everyone" and the age + BMI + sex baseline, on the saved
+Suggested next, most useful first:
+- [x] GitHub Actions running the tests on every push.
+- [x] Decision curve (net benefit) for the model against "test everyone" and the age + BMI + sex baseline, on the saved
       train out-of-fold predictions. It answers the clinical question ROC-AUC does not; no test-set use.
 - [ ] External validation on BRFSS 2025 (P3).
 - [ ] Tidy `PROJECT_CONTEXT.md` before going public (AI tool routing notes, one line in Vietnamese, course wording).

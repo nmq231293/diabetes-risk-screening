@@ -201,3 +201,16 @@ No change to the model, thresholds, bands or API responses to `/predict`; the te
 - Measure: net benefit = TP/n - FP/n x t/(1 - t) for cut-offs t from 1% to 50%, where t/(1 - t) is how many needless tests one found case is worth. Also reported as needless tests avoided per 100 people, compared with testing everyone.
 - Uncertainty: paired bootstrap (500 resamples) at 5%, 10%, 20% and the two frozen cut-offs. Every result is reported, including ranges where the model does not help.
 - Limit fixed in advance: the outcome is a self-reported diagnosis, not a new blood-test result, so this shows value for finding people who already have a diagnosis, not proven value for finding undiagnosed diabetes.
+
+## 2026-12-15: Decision curve result (TRAIN out-of-fold)
+
+Numbers from reports/metrics/decision_curve_oof.json; protocol above, followed without changes.
+
+- The champion has the highest net benefit of all strategies at every cut-off checked (5%, 10%, 13.7%, 20%, 30.5%); every paired 95% interval excludes 0.
+- At the screening cut-off (13.7%): 0.0721 vs 0.0099 for testing everyone (+0.0622, 0.0616 to 0.0628), worth 39.3 fewer needless tests per 100 people; +0.0177 vs LR on age + BMI + sex; +0.0024 (0.0020 to 0.0027) vs LR on all inputs.
+- Reading: most of the value comes from the questions, not from the boosted trees. The narrow intervals reflect the sample size, not clinical importance. No cut-off, band or model was changed.
+
+## 2026-12-15: Browser engine
+
+- `static_demo/engine.js` evaluates the frozen trees; codes, limits, decoding and plausibility rules are exported from Python into `model.json`. Same model version 1.0.0: no refit.
+- Parity on 19,953 train rows, 19,851 invented and 280 mutated accepted forms: largest difference 6e-08 (float32 rounding), no band or flag changed; all 5,000 mutated forms got the same verdict, with the same rejected fields, in both (reports/metrics/browser_parity.json). 47 of 20,000 sampled train rows cannot be expressed in the form (outside its ranges) and were not compared.
