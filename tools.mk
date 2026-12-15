@@ -30,6 +30,7 @@ reserialize: trainer
 
 # Day 5-6 (light jobs run in the local Python environment; no Docker needed).
 PY ?= python
+export PYTHONPATH := src
 
 # Smoke test of a running API (start it with `make up`): /health/ready, /model-info, /predict on sample profiles.
 smoke:
@@ -37,20 +38,18 @@ smoke:
 
 # Regenerate docs/model_card.md and models/display_facts.json from reports/metrics/*.json.
 model-card:
-	cd src && $(PY) -m diabetes_risk.evaluation.model_card
+	$(PY) -m diabetes_risk.evaluation.model_card
 
 # Build build/space/ (code + frozen bundle, no Git LFS) for the Hugging Face Docker Space.
 space-export:
 	$(PY) scripts/export_space.py
 
-# Clone the committed repo to a temp dir and run the tests there (data and bundle absent: they must skip).
+# Clone the committed repo to a temp dir and run the tests there (data absent: those tests skip).
 fresh-clone:
 	$(PY) scripts/fresh_clone_check.py
 
-# One command before a release: tests, then (if the bundle exists) card freshness and bundle load in the API image.
+# One command before a release: tests, card freshness, bundle load in the API image.
 verify:
 	$(PY) -m pytest -q
-	@if [ -f models/metadata.json ]; then \
-	  cd src && $(PY) -m diabetes_risk.evaluation.model_card --check; \
-	else echo "no bundle: skipping model-card check"; fi
-	@if [ -f models/champion.joblib ]; then $(MAKE) -f tools.mk bundle-check; else echo "no bundle: skipping bundle-check"; fi
+	$(PY) -m diabetes_risk.evaluation.model_card --check
+	$(MAKE) -f tools.mk bundle-check

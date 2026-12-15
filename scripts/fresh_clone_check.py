@@ -1,7 +1,7 @@
-"""Clone the committed repo into a temp dir and run the test suite there (no data, no model bundle).
+"""Clone the committed repo into a temp dir and run the test suite there (model bundle included, no data).
 
 Usage: python scripts/fresh_clone_check.py [--source .]
-Passes when pytest exits 0 with no failures; tests that need data or the bundle must skip. Commit first:
+Passes when pytest exits 0 with no failures; tests that need data must skip. Commit first:
 only committed files are cloned.
 """
 from __future__ import annotations
@@ -23,9 +23,12 @@ def main(argv: list[str] | None = None) -> int:
     with tempfile.TemporaryDirectory(prefix="fresh_clone_") as tmp:
         dest = Path(tmp) / "repo"
         subprocess.run(["git", "clone", "--quiet", "--no-hardlinks", str(args.source), str(dest)], check=True)
-        leaked = [p for p in ("data/raw", "data/processed", "models/champion.joblib") if (dest / p).exists()]
+        leaked = [p for p in ("data/raw", "data/interim", "data/processed") if (dest / p).exists()]
         if leaked:
             print(f"clone is not clean, contains: {leaked}", file=sys.stderr)
+            return 1
+        if not (dest / "models" / "champion.joblib").is_file():
+            print("models/champion.joblib is not committed: the API would not be ready in a clone", file=sys.stderr)
             return 1
         run = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-rs"],
                              cwd=dest, capture_output=True, text=True)

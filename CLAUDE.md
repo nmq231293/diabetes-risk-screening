@@ -47,7 +47,7 @@ Desktop; heavy compute runs on Google Colab, with data and outputs on Google Dri
 - Do not propose paid services.
 - Reference runtime is the Docker image (Python 3.12, exact pins in `requirements-api.txt` / `requirements-train.txt`).
   The local `.venv` is Python 3.14, so loading the bundle there is not the reference check; use `make -f tools.mk bundle-check`.
-- `models/champion.joblib` is git-ignored. Never commit data (`data/raw`, `data/interim`, `data/processed`).
+- `models/champion.joblib` (0.4 MB) is tracked; other `*.joblib` files are ignored. Never commit data (`data/raw`, `data/interim`, `data/processed`).
 - Commands run in PowerShell; give PowerShell-compatible commands (no bash-only syntax) when the user runs them.
 
 ## Commands

@@ -2,6 +2,7 @@ data/raw/
 data/interim/
 data/processed/
 models/*.joblib
+!models/champion.joblib
 .venv/
 __pycache__/
 .ipynb_checkpoints/
