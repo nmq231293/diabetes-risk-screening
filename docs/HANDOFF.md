@@ -9,7 +9,7 @@ The project was paused on 2026-10-16 after Day 5-6. The repo state was checked o
 - Branch `main` at `a7479a6` ("API and front-end finished"), same as `origin/main`; working tree clean.
 - Day 1-4 (data, features, model selection, tuning, one-time test evaluation) and Day 5-6 (API on the real model,
   frontend, model card, Space export scripts, README) are done and committed.
-- Not done: live deployment, LICENSE, the written report, notebooks 05/06, portfolio polish.
+- Not done: live deployment, the written report, notebooks 05/06, portfolio polish.
 
 ### What exists
 | Area | Where | Notes |
@@ -105,7 +105,7 @@ Options considered; all had to stay free:
 - After the choice: update `README.md` "Deploy" and `docs/space_README.md` (or replace it), add the demo link to README.
 
 ### P1: make it presentable on GitHub
-- [ ] **[ask]** LICENSE: MIT was suggested in October, not confirmed. Add `LICENSE` and `license:` in the Space front matter.
+- [x] LICENSE: MIT, `Copyright (c) 2026 Quan Nguyen` (decided 2026-12-15). `LICENSE` and the Space front matter are done.
 - [ ] **[ask]** Make the GitHub repo public. Before that: check notebook outputs in `01_eda.ipynb` and
       `04_training_tuning.ipynb` (largest files) for personal paths or anything private.
       Scan of the tracked files on 2026-12-15: no tokens, email addresses or personal local paths; notebooks read Colab tokens

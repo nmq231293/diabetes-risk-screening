@@ -162,3 +162,7 @@ No change to D1-D8, the model, the thresholds or the bands; the test set was not
 - Reason: free, no server to wake or maintain, and answers never leave the visitor's device. Cost: a second implementation of the prediction path in JavaScript.
 - Safeguard: the browser version must match Python `predict_proba` on training rows before it is published. The test set is not used for this.
 - No change to D1-D8, the model, the features, the thresholds or the bands. FastAPI + Docker remain the reference implementation. The Hugging Face Docker Space plan of 2026-10-16 is superseded.
+
+## 2026-12-15: License (user decision)
+
+- MIT, `Copyright (c) 2026 Quan Nguyen`. Covers the code and the trained model in this repo, not the CDC BRFSS data (not in git). The medical disclaimer stays wherever predictions are shown.

@@ -6,6 +6,7 @@ colorTo: green
 sdk: docker
 app_port: 7860
 pinned: false
+license: mit
 short_description: Technical demo of a diabetes risk model (BRFSS 2024), not a medical device
 ---
 
