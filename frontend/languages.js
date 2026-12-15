@@ -20,7 +20,7 @@ const TEXT = {
   "Answer the questions a US health survey asks, and a machine-learning model estimates how likely it is that someone with your answers has been diagnosed with diabetes.": [
     "Trả lời các câu hỏi lấy từ một khảo sát sức khỏe ở Mỹ, và mô hình học máy sẽ ước tính khả năng một người có câu trả lời giống bạn đã từng được chẩn đoán tiểu đường (đái tháo đường).",
     "回答一项美国健康调查中的问题，机器学习模型会估计：与您回答相同的人曾被诊断患有糖尿病的可能性有多大。"],
-  "Try a sample person": ["Thử với một người mẫu", "用示例人物试一试"],
+  "Try a sample person": ["Thử với một người được chọn mẫu", "用示例人物试一试"],
   "Answer for yourself": ["Tự trả lời câu hỏi", "自己回答问题"],
   "Technical demo, not a medical device.": ["Bản demo kỹ thuật, không phải thiết bị y tế.", "这是技术演示，不是医疗器械。"],
   "The model learned from a self-reported US survey (CDC BRFSS 2024). It cannot diagnose or rule out diabetes, and it describes people similar to survey respondents, not you individually. It was trained and checked only on adults in the US, so it may not fit people living elsewhere. Talk to a clinician about testing.": [
@@ -37,9 +37,9 @@ const TEXT = {
     "在用于检验该模型的受访者中，{rate}表示曾被诊断患有糖尿病。"],
 
   // ----- sample people -----
-  "Try it with a sample person": ["Thử với một người mẫu", "用示例人物试一试"],
+  "Try it with a sample person": ["Thử với một người được chọn mẫu", "用示例人物试一试"],
   "Nothing to fill in: pick an invented person to see their estimate. Then change one answer, such as weight or smoking, and estimate again.": [
-    "Không cần điền gì cả: chọn một người hư cấu để xem ước tính của họ. Sau đó thử đổi một câu trả lời, ví dụ cân nặng hoặc hút thuốc, rồi ước tính lại.",
+    "Không cần điền gì cả: chọn một đối tượng giả lập để xem ước tính. Sau đó thử đổi một câu trả lời, ví dụ cân nặng hoặc hút thuốc, rồi ước tính lại.",
     "无需填写：选一个虚构人物即可查看估计结果。然后改动一个回答（例如体重或吸烟情况），再估计一次。"],
   "Woman, 25, young and active": ["Nữ, 25 tuổi, trẻ và năng động", "女，25岁，年轻且爱运动"],
   "Exercises, has never smoked and feels in excellent health.": [
@@ -279,7 +279,7 @@ const TEXT = {
 
   // ----- result -----
   "Your estimate": ["Ước tính của bạn", "您的估计结果"],
-  "Invented person: {name}": ["Người hư cấu: {name}", "虚构人物：{name}"],
+  "Invented person: {name}": ["Đối tượng giả lập: {name}", "虚构人物：{name}"],
   "is the estimated probability of having been diagnosed with diabetes, for someone with these answers. Risk band: {band}.": [
     "là xác suất ước tính rằng một người có những câu trả lời này đã từng được chẩn đoán tiểu đường. Nhóm nguy cơ: {band}.",
     "是作出这些回答的人曾被诊断患有糖尿病的估计概率。风险等级：{band}。"],
@@ -288,7 +288,7 @@ const TEXT = {
     "您有{n}个问题回答了“不知道”，因此估计所依据的信息较少。"],
   "Change these answers": ["Thay đổi các câu trả lời này", "修改这些回答"],
   "Change my answers": ["Thay đổi câu trả lời của tôi", "修改我的回答"],
-  "Try another person": ["Thử người khác", "换一个人物"],
+  "Try another person": ["Thử đối tượng khác", "换一个人物"],
   "{n} people in the test set had similar estimates ({lo} to {hi}).": [
     "{n} người trong tập kiểm tra có ước tính tương tự ({lo} đến {hi}).", "检验数据中有{n}人的估计值与此相近（{lo}至{hi}）。"],
   "{n} people in the test set had the closest estimates ({lo} to {hi}).": [
