@@ -171,3 +171,8 @@ No change to D1-D8, the model, the thresholds or the bands; the test set was not
 
 - The repo goes public as the last step, after the browser demo and README are ready. The author's personal email is first replaced with the GitHub noreply address in every commit (history, dates and messages kept).
 - The history rewrite changes every commit hash, so hashes quoted in older notes will no longer resolve. The force-push and the switch to public each need a separate confirmation.
+
+## 2026-12-15: Model file in git (user decision)
+
+- `models/champion.joblib` (0.4 MB, sha256 cc50be4a…dfdc6a, unchanged) will be committed, so `docker compose up` works on a fresh clone. Rejected: GitHub Release (extra download step) and leaving it out (the API would stay not ready).
+- joblib files can run code when loaded: the README states the checksum and the warning.

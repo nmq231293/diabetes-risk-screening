@@ -114,8 +114,9 @@ Options considered; all had to stay free:
       Scan of the tracked files on 2026-12-15: no tokens, email addresses or personal local paths; notebooks read Colab tokens
       with `getpass` and only show generic Drive paths. Every commit up to `b01722e` carries the author's personal email;
       newer commits use the noreply address (repo-local git config).
-- [ ] **[ask]** Bundle availability for visitors: commit `models/champion.joblib` (0.4 MB) or attach it to a GitHub
-      Release, so a fresh clone can run the API. Today a fresh clone starts in "not ready" mode.
+- [ ] Commit `models/champion.joblib` (0.4 MB) so a fresh clone can run the API (decided 2026-12-15). Needs a
+      `.gitignore` exception, an update to `scripts/fresh_clone_check.py` (it fails when the bundle is in the clone), and a
+      README note with the SHA-256 and the "only load joblib files you trust" warning. Today a fresh clone starts in "not ready" mode.
 - [ ] **[ask]** Notebooks 05/06: fill 05 with a read-only walkthrough of the saved results (load JSON, show figures;
       no new test run) and delete 06 or turn it into the stretch item below.
 - [ ] README rewrite for a portfolio reader: problem, approach, results table (generated from JSON, not typed by hand),
